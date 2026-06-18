@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Palace Algarve</title>
+<meta name="theme-color" content="#0a0e14">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Concierge Nocturno — preto-azulado profundo + ouro champanhe */
+  --gold:#d4a24e;--gold2:#e0b56a;--gold-soft:#d4a24e1f;
+  --dark:#0a0e14;--dark2:#141b26;--dark3:#243041;
+  --surface2:#1a2230;
+  --text:#f0ece4;--muted:#7d8694;--muted2:#9aa4b2;
+  --green:#34d399;--red:#fb7185;--blue:#60a5fa;--yellow:#fbbf24;--purple:#a78bfa;--orange:#fbbf24;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--dark);color:var(--text);font-family:'Jost',sans-serif;min-height:100vh}
+/* Glass utilitário */
+.glass{background:linear-gradient(135deg,rgba(212,162,78,.06),rgba(20,27,38,.55));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--dark3)}
+.page{display:none;min-height:100vh}
+.page.active{display:flex}
+
+/* LANG BAR */
+.lang-bar{display:flex;gap:6px;padding:8px 20px;background:var(--dark);border-bottom:1px solid var(--dark3);justify-content:flex-end}
+.lang-btn{background:transparent;border:1px solid var(--dark3);border-radius:6px;color:var(--muted);padding:4px 10px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif;letter-spacing:1px;transition:all .2s}
+.lang-btn.active{background:var(--gold);color:#fff;border-color:var(--gold)}
+
+/* HOME */
+#page-home{flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.home-container{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;gap:48px}
+.logo-icon{width:72px;height:72px;border:1px solid #d4a24e44;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--dark2)}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:28px;letter-spacing:6px;text-transform:uppercase}
+.logo-loc{font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
+.logo-div{width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.home-cards{width:100%;display:flex;flex-direction:column;gap:16px}
+.home-card{width:100%;background:var(--dark2);border:1px solid var(--dark3);border-radius:20px;padding:28px;display:flex;align-items:center;gap:20px;cursor:pointer;transition:all .25s}
+.home-card:hover{border-color:#d4a24e44;transform:translateY(-2px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.home-card-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.home-card-arrow{font-size:20px;color:var(--dark3);transition:all .25s}
+.home-card:hover .home-card-arrow{color:var(--gold);transform:translateX(4px)}
+
+/* PHONE */
+#page-guest{align-items:center;justify-content:center;padding:20px;flex-direction:column;gap:16px}
+.phone{width:375px;min-height:700px;background:var(--dark2);border-radius:40px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.8);border:1px solid var(--dark3);display:flex;flex-direction:column}
+.phone-hdr{background:var(--dark);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--dark3)}
+.hotel-badge{font-size:11px;font-weight:700;letter-spacing:3px;color:var(--gold);font-family:'Cormorant Garamond',serif}
+.room-tag{font-size:11px;padding:3px 8px;border-radius:20px}
+.room-tag.idle{color:var(--muted);background:var(--dark3)}
+.room-tag.on{color:var(--gold);background:#243041;border:1px solid #d4a24e44;font-weight:600}
+.pbody{padding:24px 20px;display:flex;flex-direction:column;gap:16px;flex:1;overflow-y:auto}
+.welcome-bar{font-size:13px;color:var(--muted);background:var(--dark);padding:8px 14px;border-radius:10px;border:1px solid var(--dark3)}
+h1{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.2;font-weight:300}
+.sub{color:var(--muted);font-size:14px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat-card{background:var(--dark);border:1px solid var(--dark3);border-radius:16px;padding:18px 14px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:transform .15s;width:100%}
+.cat-card:hover{transform:translateY(-2px)}
+.back-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;font-family:'Jost',sans-serif;padding:0;text-align:left}
+.item-list{display:flex;flex-direction:column;gap:10px}
+.item-card{background:var(--dark);border:1px solid var(--dark3);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;width:100%;transition:background .15s}
+.item-card:hover{background:#1a2230}
+.detail-box{background:var(--dark);border-radius:16px;padding:20px;text-align:center;border:1px solid var(--dark3)}
+.qty-row{display:flex;justify-content:space-between;align-items:center;background:var(--dark);border-radius:12px;padding:12px 16px;border:1px solid var(--dark3)}
+.qty-ctrl{display:flex;align-items:center;gap:16px}
+.qty-btn{background:var(--dark3);border:none;color:var(--text);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.qty-num{font-size:18px;font-weight:600;min-width:24px;text-align:center}
+textarea{background:var(--dark);border:1px solid var(--dark3);border-radius:12px;color:var(--text);padding:14px;font-family:'Jost',sans-serif;font-size:14px;resize:none;width:100%;outline:none}
+.btn{border:none;border-radius:14px;color:#fff;padding:16px;font-size:15px;cursor:pointer;font-family:'Jost',sans-serif;font-weight:600;width:100%;transition:opacity .2s}
+.btn:hover{opacity:.85}
+.btn-gold{background:var(--gold)}
+.btn-outline{background:none;border:1px solid var(--dark3);color:var(--muted);font-size:14px;padding:12px}
+.btn-red{background:var(--red)}
+.confirm-card{background:var(--dark);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--dark3)}
+.confirm-row{display:flex;justify-content:space-between;font-size:14px;color:#aaa}
+.success-center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;text-align:center;gap:12px}
+.success-icon{width:80px;height:80px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff}
+.field{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+input[type=text],input[type=number],input[type=email],input[type=password],select{background:var(--dark);border:1px solid var(--dark3);border-radius:12px;color:var(--text);padding:14px 16px;font-family:'Jost',sans-serif;font-size:15px;outline:none;width:100%;transition:border-color .2s}
+select option{background:var(--dark2)}
+input:focus,select:focus{border-color:var(--gold)}
+.err{background:#3a1010;border:1px solid #fb718540;border-radius:10px;color:var(--red);padding:10px 14px;font-size:13px}
+.ok{background:#0a2a0a;border:1px solid #34d39940;border-radius:10px;color:var(--green);padding:10px 14px;font-size:13px}
+.hint{background:var(--dark);border:1px dashed var(--dark3);border-radius:10px;color:#666;padding:10px 14px;font-size:12px;text-align:center}
+.notif{background:var(--dark);border:1px solid;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.notif-top{display:flex;gap:12px;align-items:flex-start}
+.rate-row{border-top:1px solid var(--dark3);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.rate-btns{display:flex;gap:8px}
+.rate-btn{font-size:22px;background:var(--dark2);border:1px solid var(--dark3);border-radius:10px;padding:6px 10px;cursor:pointer}
+
+/* TRACKER */
+.tracker{background:var(--dark);border:1px solid var(--dark3);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:0}
+.tracker-step{display:flex;align-items:flex-start;gap:12px;padding:8px 0;position:relative}
+.tracker-step:not(:last-child)::after{content:'';position:absolute;left:15px;top:34px;width:2px;height:calc(100% - 14px);background:var(--dark3)}
+.tracker-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;position:relative;z-index:1}
+.tracker-dot.done{background:var(--green);border:2px solid var(--green)}
+.tracker-dot.active{background:var(--gold);border:2px solid var(--gold);animation:pulse 2s infinite}
+.tracker-dot.pending{background:var(--dark2);border:2px solid var(--dark3)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #d4a24e44}50%{box-shadow:0 0 0 8px transparent}}
+.tracker-info{flex:1;padding-top:4px}
+.tracker-label{font-size:13px;font-weight:500}
+.tracker-time{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* STAFF */
+#page-staff{flex-direction:column}
+.topbar{background:linear-gradient(135deg,rgba(212,162,78,.05),rgba(20,27,38,.6));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--dark3);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:50}
+.topbar-logo{font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:2px;color:var(--gold)}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.user-badge{font-size:12px;color:var(--muted);background:var(--dark);padding:5px 12px;border-radius:20px;border:1px solid var(--dark3)}
+.rbadge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px}
+.logout-btn{background:none;border:1px solid var(--dark3);border-radius:8px;color:var(--muted);padding:6px 12px;font-size:12px;cursor:pointer;font-family:'Jost',sans-serif}
+.tv-btn{background:#60a5fa22;border:1px solid #60a5fa44;border-radius:8px;color:#60a5fa;padding:6px 12px;font-size:12px;cursor:pointer;font-family:'Jost',sans-serif}
+.snav{background:var(--dark);border-bottom:1px solid var(--dark3);padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.ntab{padding:12px 16px;border:none;background:transparent;color:var(--muted);cursor:pointer;font-family:'Jost',sans-serif;font-size:13px;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;position:relative}
+.ntab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.nbadge{position:absolute;top:6px;right:4px;background:var(--red);color:#fff;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;width:100%;flex-direction:column;gap:0}
+.login-card{width:100%;max-width:400px;background:linear-gradient(135deg,rgba(212,162,78,.06),rgba(20,27,38,.55));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--dark3);border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:20px}
+.hint-box{background:var(--dark);border:1px dashed var(--dark3);border-radius:10px;padding:12px 14px;font-size:12px;color:#666;display:flex;flex-direction:column;gap:6px}
+.hint-row{display:flex;justify-content:space-between}
+
+/* DASHBOARD */
+.board-hdr{background:var(--dark2);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--dark3)}
+.date-header{padding:14px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--dark3)}
+.date-box{width:38px;height:38px;border-radius:10px;background:#d4a24e18;border:1px solid #d4a24e44;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.date-box-m{font-size:9px;color:var(--gold);letter-spacing:.5px;line-height:1}
+.date-box-d{font-size:15px;color:var(--text);font-weight:600;line-height:1.1}
+.live-badge{display:flex;align-items:center;gap:6px;background:#34d39918;border:1px solid #34d39944;border-radius:20px;padding:4px 12px;font-size:11px;color:#34d399}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#34d399;animation:livepulse 2s infinite}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
+.day-nav{background:transparent;border:none;color:#aaa;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:18px;line-height:1;transition:all .15s;font-family:'Jost',sans-serif}
+.day-nav:hover:not([disabled]){background:var(--dark3);color:var(--gold)}
+.stats-row{display:flex;gap:8px;flex-wrap:wrap}
+.stat{font-size:12px;color:#ccc;background:var(--dark);padding:5px 10px;border-radius:20px;border:1px solid var(--dark3)}
+.frow{display:flex;gap:8px;padding:12px 24px;background:var(--dark);border-bottom:1px solid var(--dark3);overflow-x:auto}
+.fbtn{padding:6px 14px;border-radius:20px;border:1px solid var(--dark3);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;white-space:nowrap;font-family:'Jost',sans-serif}
+.fbtn.active{background:var(--gold);color:#fff;border-color:var(--gold)}
+.columns{display:grid;grid-template-columns:1fr 1fr 1fr}
+.column{border-right:1px solid var(--dark3);display:flex;flex-direction:column;min-height:calc(100vh - 220px)}
+.col-hdr{padding:14px 20px;border-bottom:1px solid var(--dark3);display:flex;justify-content:space-between;align-items:center;background:var(--dark)}
+.col-title{font-size:13px;font-weight:600;letter-spacing:1px}
+.col-cnt{background:var(--dark3);border-radius:20px;padding:2px 10px;font-size:13px}
+.tlist{padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.ticket{background:var(--dark2);border-radius:12px;padding:14px;border:1px solid var(--dark3);border-left:3px solid #7d8694}
+.t-top{display:flex;justify-content:space-between;margin-bottom:6px;align-items:center}
+.t-room{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--gold)}
+.t-guest{font-size:12px;color:var(--muted)}
+.t-item{font-size:14px;margin-bottom:6px}
+.t-note{font-size:12px;color:var(--muted);font-style:italic;margin-bottom:6px}
+.t-meta{display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px}
+.sla-bar{height:3px;background:var(--dark3);border-radius:2px;margin-bottom:10px;overflow:hidden}
+.sla-fill{height:100%;border-radius:2px;transition:width .3s}
+.abtn{width:100%;border:none;border-radius:8px;color:#fff;padding:9px;font-size:12px;cursor:pointer;font-family:'Jost',sans-serif;font-weight:600;transition:opacity .2s;margin-top:4px}
+.abtn:hover{opacity:.85}
+.del-btn{background:none;border:1px solid #fb718533;border-radius:8px;color:#fb7185;padding:7px;font-size:11px;cursor:pointer;font-family:'Jost',sans-serif;width:100%;margin-top:4px}
+.del-btn:hover{background:#3a1010}
+.sbadge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}
+.empty{color:#555;font-size:13px;text-align:center;padding:30px 0}
+
+/* TV MODE */
+#page-tv{flex-direction:column;background:#000}
+.tv-header{background:#0a0e14;border-bottom:1px solid #141b26;padding:16px 32px;display:flex;justify-content:space-between;align-items:center}
+.tv-logo{font-family:'Cormorant Garamond',serif;font-size:20px;letter-spacing:4px;color:var(--gold)}
+.tv-exit{background:none;border:1px solid #333;border-radius:8px;color:#555;padding:6px 14px;font-size:12px;cursor:pointer;font-family:'Jost',sans-serif}
+.tv-columns{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1}
+.tv-col{border-right:1px solid #141b26;display:flex;flex-direction:column}
+.tv-col-hdr{padding:20px 28px;border-bottom:1px solid #141b26;display:flex;justify-content:space-between;align-items:center;background:#0a0e14}
+.tv-col-title{font-size:18px;font-weight:600;letter-spacing:2px;text-transform:uppercase}
+.tv-col-cnt{background:#141b26;border-radius:20px;padding:4px 16px;font-size:18px}
+.tv-tlist{padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.tv-ticket{background:#0a0e14;border:1px solid #243041;border-radius:16px;padding:20px;border-left:4px solid #7d8694}
+.tv-t-room{font-size:24px;font-weight:700;color:var(--gold);margin-bottom:6px}
+.tv-t-item{font-size:20px;margin-bottom:8px}
+.tv-t-guest{font-size:14px;color:var(--muted);margin-bottom:12px}
+.tv-t-time{font-size:28px;font-weight:700}
+.tv-sla{height:6px;background:#141b26;border-radius:3px;margin-top:12px;overflow:hidden}
+.tv-sla-fill{height:100%;border-radius:3px}
+.tv-abtn{width:100%;border:none;border-radius:10px;color:#fff;padding:14px;font-size:16px;cursor:pointer;font-family:'Jost',sans-serif;font-weight:600;margin-top:12px}
+.tv-empty{color:#333;font-size:18px;text-align:center;padding:60px 0}
+
+/* HISTORY */
+.hist-wrap{padding:24px;display:flex;flex-direction:column;gap:20px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{background:var(--dark2);border:1px solid var(--dark3);border-radius:16px;padding:20px 24px;text-align:center}
+.kpi-val{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--gold);margin-bottom:4px}
+.kpi-lbl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.search-input{background:var(--dark2);border:1px solid var(--dark3);border-radius:12px;color:var(--text);padding:12px 16px;font-family:'Jost',sans-serif;font-size:14px;outline:none;width:100%}
+.htable{background:var(--dark2);border:1px solid var(--dark3);border-radius:16px;overflow:hidden}
+.hth{display:flex;gap:8px;padding:12px 16px;background:var(--dark);border-bottom:1px solid var(--dark3);font-size:11px;color:#555;letter-spacing:1px;text-transform:uppercase}
+.hrow{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid #141b26;font-size:13px;color:#ccc;cursor:pointer;transition:background .15s;flex-wrap:wrap;align-items:center}
+.hrow:hover{background:#1a2230}
+.hdetail{width:100%;background:var(--dark);border-radius:12px;padding:16px;margin-top:8px;border:1px solid var(--dark3)}
+.tline{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.tl-item{display:flex;align-items:center;gap:12px;font-size:13px}
+
+/* ADMIN */
+.admin-wrap{padding:24px;display:flex;flex-direction:column;gap:24px}
+.admin-sec{background:var(--dark2);border:1px solid var(--dark3);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.admin-title{font-size:14px;font-weight:600;color:var(--gold);letter-spacing:1px;margin-bottom:4px}
+.user-row{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--dark);border-radius:10px;border:1px solid var(--dark3);margin-bottom:8px}
+.small-btn{padding:6px 12px;border-radius:8px;border:1px solid var(--dark3);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'Jost',sans-serif}
+.small-btn:hover{border-color:var(--red);color:var(--red)}
+.add-form{background:var(--dark);border:1px solid var(--dark3);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+
+/* ADMIN redesenhado */
+.admin-grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.admin-card{background:#0e131c;border:1px solid #1f2937;border-radius:16px;padding:18px}
+.admin-card-title{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--gold);letter-spacing:.5px;margin-bottom:14px}
+.staff-row{display:flex;align-items:center;gap:11px;padding:9px 11px;background:var(--dark2);border:1px solid #1f2937;border-radius:10px}
+.staff-avatar{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.staff-del{color:#555;font-size:15px;cursor:pointer;transition:color .15s}
+.staff-del:hover{color:var(--red)}
+.staff-act{width:30px;height:30px;border-radius:8px;border:1px solid var(--dark3);background:var(--dark);color:#aaa;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0;font-size:14px;line-height:1;font-family:'Jost',sans-serif}
+.staff-act:hover{border-color:var(--gold);color:var(--gold)}
+.staff-act.del:hover{border-color:var(--red);color:var(--red)}
+.mini-lbl{font-size:10px;color:#777;letter-spacing:1px;margin-bottom:4px}
+.mini-input{background:var(--dark);border:1px solid var(--dark3);border-radius:8px;color:var(--text);padding:9px 11px;font-size:13px;font-family:'Jost',sans-serif;width:100%;outline:none;box-sizing:border-box}
+.mini-input:focus{border-color:var(--gold)}
+.sla-row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.sla-val{color:var(--text);font-weight:600;background:var(--dark2);border-radius:6px;padding:2px 9px}
+.tv-btn{background:var(--dark2);border:1px solid var(--dark3);color:#bbb;border-radius:8px;padding:9px;font-size:12px;font-family:'Jost',sans-serif;cursor:pointer;transition:all .15s}
+.tv-btn:hover{border-color:var(--gold);color:var(--gold)}
+@media(max-width:680px){.admin-grid2{grid-template-columns:1fr}}
+
+/* QUARTOS — cards compactos */
+.rooms-search{background:var(--dark2);border:1px solid var(--dark3);border-radius:9px;color:var(--text);padding:8px 12px 8px 33px;font-size:13px;font-family:'Jost',sans-serif;width:160px;outline:none}
+.rooms-search:focus{border-color:var(--gold)}
+.rfilt{background:transparent;border:1px solid var(--dark3);color:var(--muted);border-radius:8px;padding:6px 15px;font-size:12px;font-family:'Jost',sans-serif;cursor:pointer;transition:all .15s}
+.rfilt.active{background:var(--gold);color:#fff;border-color:var(--gold)}
+.rfloor-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;cursor:pointer;user-select:none}
+.rfloor-hdr span{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rcard{border-radius:10px;padding:11px 13px;cursor:pointer;transition:all .15s}
+.rcard.occ{background:var(--dark2);border:1px solid var(--dark3);border-left:3px solid var(--green);border-radius:0 10px 10px 0}
+.rcard.occ:hover{background:#211e18}
+.rcard.free{background:#0e131c;border:1px solid #1f2937}
+.rcard.free:hover{background:#1c1913}
+.rcard.dim{opacity:.55;cursor:default}
+.rbadge{font-size:9px;border-radius:5px;padding:2px 6px;letter-spacing:.5px}
+.rbadge.on{color:var(--green);background:#0a2a14}
+.rbadge.off{color:#999;background:#1a2230}
+
+/* POP-UP de acções do quarto */
+.room-pop-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9990;display:flex;align-items:center;justify-content:center;padding:20px}
+.room-pop{background:var(--dark2);border:1px solid #243041;border-radius:16px;padding:22px;width:100%;max-width:320px}
+.room-pop input{background:var(--dark);border:1px solid var(--dark3);border-radius:8px;color:var(--text);padding:10px 12px;font-size:14px;font-family:'Jost',sans-serif;width:100%;outline:none;box-sizing:border-box}
+.room-pop input:focus{border-color:var(--gold)}
+.rp-lbl{font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:5px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--dark2);border:1px solid var(--dark3);border-radius:20px;padding:28px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:16px}
+.modal-title{font-size:16px;font-weight:600}
+.modal-actions{display:flex;gap:10px}
+
+/* TOAST */
+.toast-wrap{position:fixed;top:70px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;max-width:320px}
+.toast{background:var(--dark2);border:1px solid var(--dark3);border-left:3px solid var(--gold);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-close{background:none;border:none;color:#555;cursor:pointer;font-size:18px;padding:0;margin-left:auto}
+
+@media(max-width:768px){.columns{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}.hth{display:none}.tv-columns{grid-template-columns:1fr}}
+@media(max-width:420px){.phone{width:100%;border-radius:0;min-height:100vh}}
+</style>
+</head>
+<body>
+<div class="toast-wrap" id="toast-wrap"></div>
+<div id="modal-root"></div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="lang-bar" id="home-lang-bar"></div>
+  <div class="home-container" style="margin-top:-40px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+      <div class="logo-icon">⬡</div>
+      <div class="logo-name">Grand Palace</div>
+      <div class="logo-div"></div>
+      <div class="logo-loc">Algarve · Portugal</div>
+    </div>
+    <div class="home-cards">
+      <div class="home-card" onclick="goStaff()">
+        <div class="home-card-icon" style="background:#d4a24e18;border:1px solid #d4a24e33">🖥️</div>
+        <div style="flex:1"><div style="font-size:17px;font-weight:500;margin-bottom:4px" id="home-staff-title"></div><div style="font-size:13px;color:var(--muted);line-height:1.4" id="home-staff-sub"></div></div>
+        <div class="home-card-arrow">›</div>
+      </div>
+      <div class="home-card" onclick="goGuest()">
+        <div class="home-card-icon" style="background:#60a5fa18;border:1px solid #60a5fa33">📱</div>
+        <div style="flex:1"><div style="font-size:17px;font-weight:500;margin-bottom:4px" id="home-guest-title"></div><div style="font-size:13px;color:var(--muted);line-height:1.4" id="home-guest-sub"></div></div>
+        <div class="home-card-arrow">›</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:#333;letter-spacing:2px;text-transform:uppercase" id="home-footer"></div>
+  </div>
+</div>
+
+<!-- GUEST -->
+<div class="page" id="page-guest">
+  <div style="position:absolute;top:12px;left:12px;z-index:10">
+    <button class="back-btn" style="background:var(--dark2);border:1px solid var(--dark3);border-radius:8px;padding:8px 14px;color:var(--muted)" onclick="showPage('home')" id="guest-back-btn"></button>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:60px">
+    <div class="phone">
+      <div class="phone-hdr">
+        <div class="hotel-badge">⬡ GRAND PALACE</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div id="g-lang-btns" style="display:flex;gap:4px"></div>
+          <div class="room-tag idle" id="g-room-tag">...</div>
+          <button id="g-logout-btn" style="display:none;background:none;border:1px solid #243041;border-radius:6px;color:#7d8694;padding:3px 8px;font-size:10px;cursor:pointer;font-family:'Jost',sans-serif" onclick="gLogout()">✕</button>
+        </div>
+      </div>
+      <div class="pbody" id="g-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TV MODE -->
+<div class="page" id="page-tv">
+  <div class="tv-header">
+    <div><div class="tv-logo">⬡ GRAND PALACE</div><div id="tv-sector-label" style="font-size:13px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-top:4px"></div></div>
+    <div id="tv-clock" style="font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--muted)"></div>
+    <button class="tv-exit" onclick="exitTV()" id="tv-exit-btn"></button>
+  </div>
+  <div class="tv-columns" id="tv-columns"></div>
+</div>
+
+<!-- STAFF -->
+<div class="page" id="page-staff">
+  <div id="staff-login-wrap" class="login-wrap">
+    <div class="lang-bar" id="staff-lang-bar" style="width:100%;max-width:400px;border-radius:10px;margin-bottom:8px;border:1px solid var(--dark3)"></div>
+    <div class="login-card">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;letter-spacing:3px;color:var(--gold);text-align:center">⬡ GRAND PALACE</div>
+      <div style="text-align:center;color:var(--muted);font-size:14px" id="staff-login-sub"></div>
+      <div class="field"><label class="lbl" id="lbl-email"></label><input type="email" id="s-email" placeholder="email@hotel.pt"></div>
+      <div class="field"><label class="lbl" id="lbl-pass"></label><input type="password" id="s-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')doStaffLogin()"></div>
+      <div id="s-err"></div>
+      <button class="btn btn-gold" onclick="doStaffLogin()" id="btn-enter-staff"></button>
+      <div class="hint-box">
+        <div style="color:#7d8694;margin-bottom:4px;font-size:11px;letter-spacing:1px;text-transform:uppercase" id="lbl-test-access"></div>
+        <div class="hint-row"><span>cozinha@hotel.pt</span><span style="color:#d4a24e">123456</span></div>
+        <div class="hint-row"><span>housekeeping@hotel.pt</span><span style="color:#d4a24e">123456</span></div>
+        <div class="hint-row"><span>manutencao@hotel.pt</span><span style="color:#d4a24e">123456</span></div>
+        <div class="hint-row"><span>recepcao@hotel.pt</span><span style="color:#d4a24e">123456</span></div>
+        <div class="hint-row"><span>supervisor@hotel.pt</span><span style="color:#d4a24e">123456</span></div>
+        <div class="hint-row"><span>gerente@hotel.pt</span><span style="color:#d4a24e">123456</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="staff-app" style="display:none;flex-direction:column;flex:1">
+    <div class="topbar">
+      <div class="topbar-logo">⬡ GRAND PALACE ALGARVE</div>
+      <div class="topbar-right">
+        <div id="staff-top-lang" style="display:flex;gap:4px"></div>
+        <span class="user-badge" id="s-user-name"></span>
+        <span class="rbadge" id="s-role-badge"></span>
+        <button class="tv-btn" id="tv-btn" style="display:none" onclick="enterTV()">📺 <span id="tv-btn-label"></span></button>
+        <button class="logout-btn" onclick="doStaffLogout()" id="btn-logout"></button>
+      </div>
+    </div>
+    <div class="snav" id="s-nav"></div>
+    <div id="s-view"></div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL='https://wkbilusggenirjmruivm.supabase.co';
+const SUPABASE_KEY='sb_publishable_ad0FebEJVK3Eekjq5N2gWw_tB1mKmkH';
+const{createClient}=supabase;
+const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const HOTEL_ID='00000000-0000-0000-0000-000000000001';
+
+// ── SISTEMA DE ESTADIAS ───────────────────────────────────────────────────
+// Carrega todas as estadias activas do hotel (cache em memória)
+async function loadEstadias(){
+  try{
+    // Antes de carregar, encerrar as vencidas (rede de segurança extra)
+    await db.rpc('encerrar_estadias_vencidas');
+
+    const{data,error}=await db
+      .from('estadias')
+      .select('*')
+      .eq('hotel_id',HOTEL_ID)
+      .eq('status','activa')
+      .order('room_number');
+    if(error){ console.error('loadEstadias:',error); return; }
+    estadias = data || [];
+    estadiasLoaded = true;
+  }catch(e){ console.error('loadEstadias:',e); }
+}
+
+// Procura estadia activa para um quarto específico (consulta directa)
+async function findEstadiaActiva(room){
+  try{
+    const{data,error}=await db
+      .from('estadias')
+      .select('*')
+      .eq('hotel_id',HOTEL_ID)
+      .eq('room_number',room)
+      .eq('status','activa')
+      .maybeSingle();
+    if(error){ console.error('findEstadiaActiva:',error); return null; }
+    return data;
+  }catch(e){ console.error('findEstadiaActiva:',e); return null; }
+}
+
+// Criar nova estadia (faz check-out automático de qualquer estadia anterior)
+async function criarEstadia(room, checkOutDate, guestName){
+  try{
+    const{data,error}=await db.rpc('criar_estadia',{
+      p_hotel_id:HOTEL_ID,
+      p_room_number:room,
+      p_check_out:checkOutDate,
+      p_created_by:currentUser?.email||'sistema',
+      p_guest_name:guestName||null
+    });
+    if(error){ console.error('criarEstadia:',error); return null; }
+    return data; // UUID da nova estadia
+  }catch(e){ console.error('criarEstadia:',e); return null; }
+}
+
+// Encerrar uma estadia específica
+async function encerrarEstadia(estadiaId, reason='manual'){
+  try{
+    const{data,error}=await db.rpc('encerrar_estadia',{
+      p_estadia_id:estadiaId,
+      p_closed_by:currentUser?.email||'sistema',
+      p_reason:reason
+    });
+    if(error){ console.error('encerrarEstadia:',error); return false; }
+    return data === true;
+  }catch(e){ console.error('encerrarEstadia:',e); return false; }
+}
+
+// Estender data de check-out de uma estadia
+async function estenderEstadia(estadiaId, novaData){
+  try{
+    const{error}=await db
+      .from('estadias')
+      .update({check_out_previsto:novaData})
+      .eq('id',estadiaId);
+    if(error){ console.error('estenderEstadia:',error); return false; }
+    return true;
+  }catch(e){ console.error('estenderEstadia:',e); return false; }
+}
+
+// Lista de quartos do hotel — carregada da tabela 'rooms' no Supabase
+// NOTA: tabela rooms usa colunas 'number' e 'type' (não 'room_number'/'room_type').
+// Normalizamos internamente para usar room_number/room_type por consistência.
+let HOTEL_ROOMS = [];        // array de strings ['101','118',...]
+let HOTEL_ROOMS_FULL = [];   // array {id, room_number, floor, room_type, active}
+let roomsLoaded = false;
+
+async function loadRooms(){
+  try{
+    const{data,error}=await db
+      .from('rooms')
+      .select('*')
+      .eq('hotel_id', HOTEL_ID)
+      .order('floor',{ascending:true,nullsFirst:false})
+      .order('number',{ascending:true});
+    if(error){ console.error('loadRooms:',error); return; }
+    const rows = (data||[]).filter(r=>r.active!==false);
+    HOTEL_ROOMS_FULL = rows.map(r=>({
+      id: r.id,
+      room_number: r.number,
+      floor: r.floor,
+      room_type: r.type || 'standard',
+      active: r.active
+    }));
+    HOTEL_ROOMS = HOTEL_ROOMS_FULL.map(r=>r.room_number);
+    roomsLoaded = true;
+  }catch(e){ console.error('loadRooms:',e); }
+}
+
+async function addRoom(roomNumber, floor, roomType){
+  const{error}=await db.from('rooms').insert({
+    hotel_id: HOTEL_ID,
+    number: roomNumber,
+    floor: floor||null,
+    type: roomType||'standard',
+    active: true
+  });
+  if(error){ console.error('addRoom:',error); return false; }
+  await loadRooms();
+  return true;
+}
+
+async function removeRoom(roomNumber){
+  // Soft delete — preserva histórico
+  const{error}=await db.from('rooms').update({active:false})
+    .eq('hotel_id',HOTEL_ID)
+    .eq('number',roomNumber);
+  if(error){ console.error('removeRoom:',error); return false; }
+  await loadRooms();
+  return true;
+}
+
+
+// ── TRADUÇÕES ──────────────────────────────────────────────────────────────
+const LANGS={
+  pt:{
+    // HOME
+    staffTitle:'Acesso da Equipa',staffSub:'Painel operacional · Receção, cozinha,\nhousekeeping, manutenção e gestão',
+    guestTitle:'Acesso do Hóspede',guestSub:'Pedidos de quarto · Room service,\nhousekeeping e mais',
+    sysLabel:'Sistema de gestão de pedidos',
+    // GUEST
+    welcome:'Bem-vindo',enterData:'Introduza os seus dados para fazer pedidos',
+    roomLbl:'Número do quarto',surnameLbl:'Apelido',enterBtn:'Entrar',
+    howHelp:'Como podemos\najudá-lo?',selectCat:'Selecione o que precisa',
+    backBtn:'← Voltar',qtyLbl:'Quantidade',obsLbl:'Alguma observação? (opcional)',
+    confirmLbl:'Confirmar pedido',sendBtn:'✓ Enviar pedido',editBtn:'Editar',
+    deliveryIn:'Entrega em até',sentTitle:'Pedido enviado!',
+    sentSub:'Já estamos a tratar do seu pedido.\nEm breve alguém irá até si.',
+    itemLbl:'Item',forecastLbl:'Previsão',notesLbl:'Obs',roomLabel:'Quarto',
+    trackTitle:'Estado do seu pedido',
+    cancelBtn:'Cancelar pedido',cancelConfirm:'Tem a certeza que quer cancelar?',
+    cancelledTitle:'Pedido cancelado',cancelledSub:'O seu pedido foi cancelado com sucesso.',
+    t1:'Pedido recebido',t2:'A preparar',t3:'Pronto para entrega',t4:'A caminho',t5:'Entregue',
+    rateQ:'Como foi o atendimento?',rateThx:'✓ Obrigado pela avaliação!',
+    onwayTitle:'O seu pedido está a caminho!',onwaySub:'chega em instantes.',
+    delivTitle:'Pedido entregue!',delivSub:'foi entregue. Bom proveito!',
+    cancelNotif:'Pedido cancelado pelo hóspede.',
+    errLogin:'Quarto ou apelido incorretos. Contacte a receção.',
+    hintRoom:'quarto',hintSurname:'apelido',
+    // STAFF
+    staffLoginSub:'Acesso da equipa',emailLbl:'Email',passLbl:'Senha',
+    testAccess:'Acessos de teste',logoutBtn:'Sair',tvMode:'Modo TV',
+    // DASHBOARD
+    newTickets:'novos',preparing:'a preparar',ready:'prontos',onway:'a caminho',
+    allSectors:'Todos',activeCol:'🟠 Ativos',deliveryCol:'🟣 Entrega',doneCol:'✅ Concluídos',
+    startPrep:'Iniciar preparo',readyDelivery:'✓ Pronto para entrega',
+    dispatched:'🛵 Saiu para entrega',concludeBtn:'✓ Concluído',deliveredBtn:'✓ Entregue ao hóspede',
+    deleteTicket:'Apagar pedido',noTickets:'Nenhum ticket',
+    // HISTORY
+    donePedidos:'Pedidos concluídos',avgTime:'Tempo médio',slaLabel:'Dentro do SLA',ratingLabel:'Avaliação média',
+    allSectorsHist:'Todos os setores',noResults:'Nenhum pedido encontrado',
+    timeline:'📋 Linha do tempo',
+    st1:'Pedido recebido',st2:'Preparo iniciado',st3:'Pronto',st4:'Saiu para entrega',st5:'Entregue',
+    ratingLabels:['😞 Mau','😐 Razoável','😊 Bom','🤩 Excelente'],
+    // ADMIN
+    teamTitle:'Equipa',hotelTitle:'Hotel',slaTitle:'SLA por setor',tvTitle:'Modo TV',
+    tvDesc:'Vista de ecrã grande para a cozinha ou qualquer setor. Ideal para tablet ou monitor fixo.',
+    addUserTitle:'Adicionar funcionário',nameLbl:'Nome completo',roleLbl:'Função',sectorLbl:'Setor',
+    addBtn:'Adicionar funcionário',roleLabels:{funcionario:'Funcionário',chefe_setor:'Chefe de Setor',supervisor:'Supervisor',gerente:'Gerente'},
+    sectorLabels:{kitchen:'Cozinha',housekeeping:'Housekeeping',maintenance:'Manutenção',reception:'Receção',none:'— Todos os setores —'},
+    deleteUser:'Remover',confirmDelete:'Tem a certeza?',yes:'Sim',no:'Não',
+    cancelledStatus:'Cancelado',
+    // TABS
+    tabDash:'🖥️ Painel',tabHist:'📋 Histórico',tabAdmin:'⚙️ Configurações',tabRooms:'🛏️ Quartos',
+    // ESTADIAS - Hóspede
+    noEstadiaTitle:'Quarto sem hóspede activo',
+    noEstadiaSub:'Por favor contacte a receção para fazer o check-in.',
+    estadiaExpiredTitle:'A sua estadia foi encerrada',
+    estadiaExpiredSub:'Esperamos vê-lo em breve!',
+    // ESTADIAS - Recepção
+    roomsTitle:'Quartos',
+    roomEmpty:'Vazio',roomOccupied:'Ocupado',roomClick:'Clique aqui',
+    untilDate:'até',
+    clickToCheckin:'Clique para fazer check-in',
+    clickToCheckout:'Clique para fazer check-out',
+    newCheckinTitle:'Novo check-in',
+    checkoutDateLbl:'Data de saída prevista',
+    guestNameOptional:'Apelido do hóspede (opcional)',
+    confirmCheckin:'Confirmar check-in',
+    confirmCheckout:'Fazer check-out',
+    extendStay:'Estender estadia',
+    checkinDone:'Check-in feito no quarto',
+    checkoutDone:'Check-out feito no quarto',
+    qrActiveNow:'QR do quarto agora activo',
+    historyCleared:'Histórico limpo para o próximo hóspede',
+    confirmCheckoutMsg:'Tem a certeza? O QR do quarto será desactivado.',
+    cancelBtn2:'Cancelar',
+    // Housekeeping
+    roomCleanBtn:'✓ Quarto pronto',
+    roomCleanConfirm:'Marcar quarto como pronto e encerrar estadia?',
+  },
+  en:{
+    staffTitle:'Staff Access',staffSub:'Operations panel · Reception, kitchen,\nhousekeeping, maintenance & management',
+    guestTitle:'Guest Access',guestSub:'Room requests · Room service,\nhousekeeping and more',
+    sysLabel:'Guest request management system',
+    welcome:'Welcome',enterData:'Enter your details to make requests',
+    roomLbl:'Room number',surnameLbl:'Surname',enterBtn:'Enter',
+    howHelp:'How can we\nhelp you?',selectCat:'Select what you need',
+    backBtn:'← Back',qtyLbl:'Quantity',obsLbl:'Any notes? (optional)',
+    confirmLbl:'Confirm order',sendBtn:'✓ Send order',editBtn:'Edit',
+    deliveryIn:'Delivery in up to',sentTitle:'Order sent!',
+    sentSub:"We're already handling your request.\nSomeone will be with you shortly.",
+    itemLbl:'Item',forecastLbl:'Estimated',notesLbl:'Notes',roomLabel:'Room',
+    trackTitle:'Your order status',
+    cancelBtn:'Cancel order',cancelConfirm:'Are you sure you want to cancel?',
+    cancelledTitle:'Order cancelled',cancelledSub:'Your order has been successfully cancelled.',
+    t1:'Order received',t2:'Preparing',t3:'Ready for delivery',t4:'On the way',t5:'Delivered',
+    rateQ:'How was the service?',rateThx:'✓ Thank you for your feedback!',
+    onwayTitle:'Your order is on the way!',onwaySub:'arriving shortly.',
+    delivTitle:'Order delivered!',delivSub:'was delivered. Enjoy!',
+    cancelNotif:'Order cancelled by guest.',
+    errLogin:'Room or surname incorrect. Contact reception.',
+    hintRoom:'room',hintSurname:'surname',
+    staffLoginSub:'Staff access',emailLbl:'Email',passLbl:'Password',
+    testAccess:'Test access',logoutBtn:'Logout',tvMode:'TV Mode',
+    newTickets:'new',preparing:'preparing',ready:'ready',onway:'on way',
+    allSectors:'All',activeCol:'🟠 Active',deliveryCol:'🟣 Delivery',doneCol:'✅ Done',
+    startPrep:'Start preparation',readyDelivery:'✓ Ready for delivery',
+    dispatched:'🛵 Dispatched',concludeBtn:'✓ Done',deliveredBtn:'✓ Delivered to guest',
+    deleteTicket:'Delete order',noTickets:'No tickets',
+    donePedidos:'Completed orders',avgTime:'Average time',slaLabel:'Within SLA',ratingLabel:'Average rating',
+    allSectorsHist:'All sectors',noResults:'No orders found',
+    timeline:'📋 Timeline',
+    st1:'Order received',st2:'Preparation started',st3:'Ready',st4:'Dispatched',st5:'Delivered',
+    ratingLabels:['😞 Bad','😐 Fair','😊 Good','🤩 Excellent'],
+    teamTitle:'Team',hotelTitle:'Hotel',slaTitle:'SLA by sector',tvTitle:'TV Mode',
+    tvDesc:'Large screen view for kitchen or any sector. Ideal for tablet or wall-mounted monitor.',
+    addUserTitle:'Add staff member',nameLbl:'Full name',roleLbl:'Role',sectorLbl:'Sector',
+    addBtn:'Add staff member',roleLabels:{funcionario:'Staff',chefe_setor:'Sector Chief',supervisor:'Supervisor',gerente:'Manager'},
+    sectorLabels:{kitchen:'Kitchen',housekeeping:'Housekeeping',maintenance:'Maintenance',reception:'Reception',none:'— All sectors —'},
+    deleteUser:'Remove',confirmDelete:'Are you sure?',yes:'Yes',no:'No',
+    cancelledStatus:'Cancelled',
+    tabDash:'🖥️ Dashboard',tabHist:'📋 History',tabAdmin:'⚙️ Settings',tabRooms:'🛏️ Rooms',
+    noEstadiaTitle:'Room has no active guest',
+    noEstadiaSub:'Please contact reception to check in.',
+    estadiaExpiredTitle:'Your stay has been closed',
+    estadiaExpiredSub:'We hope to see you again soon!',
+    roomsTitle:'Rooms',
+    roomEmpty:'Empty',roomOccupied:'Occupied',roomClick:'Click here',
+    untilDate:'until',
+    clickToCheckin:'Click to check in',
+    clickToCheckout:'Click to check out',
+    newCheckinTitle:'New check-in',
+    checkoutDateLbl:'Expected check-out date',
+    guestNameOptional:'Guest surname (optional)',
+    confirmCheckin:'Confirm check-in',
+    confirmCheckout:'Check out',
+    extendStay:'Extend stay',
+    checkinDone:'Check-in done in room',
+    checkoutDone:'Check-out done in room',
+    qrActiveNow:'Room QR now active',
+    historyCleared:'History cleared for next guest',
+    confirmCheckoutMsg:'Are you sure? The room QR will be deactivated.',
+    cancelBtn2:'Cancel',
+    roomCleanBtn:'✓ Room ready',
+    roomCleanConfirm:'Mark room as ready and close stay?',
+  },
+  es:{
+    staffTitle:'Acceso del Personal',staffSub:'Panel operacional · Recepción, cocina,\nhousekeeping, mantenimiento y gestión',
+    guestTitle:'Acceso del Huésped',guestSub:'Pedidos de habitación · Room service,\nhousekeeping y más',
+    sysLabel:'Sistema de gestión de pedidos',
+    welcome:'Bienvenido',enterData:'Introduzca sus datos para hacer pedidos',
+    roomLbl:'Número de habitación',surnameLbl:'Apellido',enterBtn:'Entrar',
+    howHelp:'¿Cómo podemos\nayudarle?',selectCat:'Seleccione lo que necesita',
+    backBtn:'← Volver',qtyLbl:'Cantidad',obsLbl:'¿Alguna observación? (opcional)',
+    confirmLbl:'Confirmar pedido',sendBtn:'✓ Enviar pedido',editBtn:'Editar',
+    deliveryIn:'Entrega en hasta',sentTitle:'¡Pedido enviado!',
+    sentSub:'Ya estamos gestionando su pedido.\nEn breve alguien irá a su habitación.',
+    itemLbl:'Artículo',forecastLbl:'Estimado',notesLbl:'Obs',roomLabel:'Habitación',
+    trackTitle:'Estado de su pedido',
+    cancelBtn:'Cancelar pedido',cancelConfirm:'¿Está seguro de que desea cancelar?',
+    cancelledTitle:'Pedido cancelado',cancelledSub:'Su pedido ha sido cancelado con éxito.',
+    t1:'Pedido recibido',t2:'Preparando',t3:'Listo para entrega',t4:'En camino',t5:'Entregado',
+    rateQ:'¿Cómo fue el servicio?',rateThx:'✓ ¡Gracias por su valoración!',
+    onwayTitle:'¡Su pedido está en camino!',onwaySub:'llega en instantes.',
+    delivTitle:'¡Pedido entregado!',delivSub:'fue entregado. ¡Buen provecho!',
+    cancelNotif:'Pedido cancelado por el huésped.',
+    errLogin:'Habitación o apellido incorrectos. Contacte recepción.',
+    hintRoom:'habitación',hintSurname:'apellido',
+    staffLoginSub:'Acceso del personal',emailLbl:'Email',passLbl:'Contraseña',
+    testAccess:'Accesos de prueba',logoutBtn:'Salir',tvMode:'Modo TV',
+    newTickets:'nuevos',preparing:'preparando',ready:'listos',onway:'en camino',
+    allSectors:'Todos',activeCol:'🟠 Activos',deliveryCol:'🟣 Entrega',doneCol:'✅ Completados',
+    startPrep:'Iniciar preparación',readyDelivery:'✓ Listo para entrega',
+    dispatched:'🛵 Salió para entrega',concludeBtn:'✓ Completado',deliveredBtn:'✓ Entregado al huésped',
+    deleteTicket:'Eliminar pedido',noTickets:'Sin tickets',
+    donePedidos:'Pedidos completados',avgTime:'Tiempo medio',slaLabel:'Dentro del SLA',ratingLabel:'Valoración media',
+    allSectorsHist:'Todos los sectores',noResults:'No se encontraron pedidos',
+    timeline:'📋 Línea de tiempo',
+    st1:'Pedido recibido',st2:'Preparación iniciada',st3:'Listo',st4:'Salió para entrega',st5:'Entregado',
+    ratingLabels:['😞 Malo','😐 Regular','😊 Bueno','🤩 Excelente'],
+    teamTitle:'Equipo',hotelTitle:'Hotel',slaTitle:'SLA por sector',tvTitle:'Modo TV',
+    tvDesc:'Vista de pantalla grande para cocina o cualquier sector. Ideal para tablet o monitor de pared.',
+    addUserTitle:'Añadir empleado',nameLbl:'Nombre completo',roleLbl:'Función',sectorLbl:'Sector',
+    addBtn:'Añadir empleado',roleLabels:{funcionario:'Empleado',chefe_setor:'Jefe de Sector',supervisor:'Supervisor',gerente:'Gerente'},
+    sectorLabels:{kitchen:'Cocina',housekeeping:'Housekeeping',maintenance:'Mantenimiento',reception:'Recepción',none:'— Todos los sectores —'},
+    deleteUser:'Eliminar',confirmDelete:'¿Está seguro?',yes:'Sí',no:'No',
+    cancelledStatus:'Cancelado',
+    tabDash:'🖥️ Panel',tabHist:'📋 Historial',tabAdmin:'⚙️ Configuración',tabRooms:'🛏️ Habitaciones',
+    noEstadiaTitle:'Habitación sin huésped activo',
+    noEstadiaSub:'Por favor contacte recepción para hacer el check-in.',
+    estadiaExpiredTitle:'Su estancia ha sido cerrada',
+    estadiaExpiredSub:'¡Esperamos verle pronto!',
+    roomsTitle:'Habitaciones',
+    roomEmpty:'Vacía',roomOccupied:'Ocupada',roomClick:'Clique aquí',
+    untilDate:'hasta',
+    clickToCheckin:'Clique para hacer check-in',
+    clickToCheckout:'Clique para hacer check-out',
+    newCheckinTitle:'Nuevo check-in',
+    checkoutDateLbl:'Fecha de salida prevista',
+    guestNameOptional:'Apellido del huésped (opcional)',
+    confirmCheckin:'Confirmar check-in',
+    confirmCheckout:'Hacer check-out',
+    extendStay:'Extender estancia',
+    checkinDone:'Check-in hecho en la habitación',
+    checkoutDone:'Check-out hecho en la habitación',
+    qrActiveNow:'QR de la habitación ahora activo',
+    historyCleared:'Historial limpio para el próximo huésped',
+    confirmCheckoutMsg:'¿Está seguro? El QR de la habitación será desactivado.',
+    cancelBtn2:'Cancelar',
+    roomCleanBtn:'✓ Habitación lista',
+    roomCleanConfirm:'¿Marcar habitación como lista y cerrar estancia?',
+  }
+};
+
+// ── DADOS ──────────────────────────────────────────────────────────────────
+const GUESTS={'204':{last:'Silva',name:'Carlos Silva'},'118':{last:'Oliveira',name:'Ana Oliveira'},'302':{last:'Santos',name:'Pedro Santos'},'410':{last:'Costa',name:'Mariana Costa'},'101':{last:'Ferreira',name:'João Ferreira'}};
+const CATS=[
+  {id:'roomservice',icon:'🍽️',label:{pt:'Room Service',en:'Room Service',es:'Room Service'},color:'#d4a24e',sector:'kitchen',items:[
+    {name:{pt:'Café da manhã completo',en:'Full breakfast',es:'Desayuno completo'},time:'30 min',price:'€ 18',sla:30},
+    {name:{pt:'Sanduíche Club',en:'Club Sandwich',es:'Sándwich Club'},time:'25 min',price:'€ 12',sla:25},
+    {name:{pt:'Prato do dia',en:"Today's dish",es:'Plato del día'},time:'35 min',price:'€ 22',sla:35},
+    {name:{pt:'Sumo natural',en:'Fresh juice',es:'Zumo natural'},time:'10 min',price:'€ 6',sla:10},
+    {name:{pt:'Vinho da casa',en:'House wine',es:'Vino de la casa'},time:'15 min',price:'€ 28',sla:15},
+  ]},
+  {id:'housekeeping',icon:'🛏️',label:{pt:'Housekeeping',en:'Housekeeping',es:'Limpieza'},color:'#60a5fa',sector:'housekeeping',items:[
+    {name:{pt:'Toalhas extra',en:'Extra towels',es:'Toallas extra'},time:'15 min',price:null,sla:15},
+    {name:{pt:'Limpeza do quarto',en:'Room cleaning',es:'Limpieza de habitación'},time:'45 min',price:null,sla:45},
+    {name:{pt:'Troca de roupa de cama',en:'Bed linen change',es:'Cambio de ropa de cama'},time:'30 min',price:null,sla:30},
+    {name:{pt:'Amenities',en:'Amenities',es:'Amenities'},time:'10 min',price:null,sla:10},
+    {name:{pt:'Almofada extra',en:'Extra pillow',es:'Almohada extra'},time:'15 min',price:null,sla:15},
+  ]},
+  {id:'maintenance',icon:'🔧',label:{pt:'Manutenção',en:'Maintenance',es:'Mantenimiento'},color:'#d4a24e',sector:'maintenance',items:[
+    {name:{pt:'Ar-condicionado',en:'Air conditioning',es:'Aire acondicionado'},time:'20 min',price:null,sla:20},
+    {name:{pt:'Duche / água quente',en:'Shower / hot water',es:'Ducha / agua caliente'},time:'20 min',price:null,sla:20},
+    {name:{pt:'Lâmpada fundida',en:'Blown bulb',es:'Bombilla fundida'},time:'15 min',price:null,sla:15},
+    {name:{pt:'TV sem sinal',en:'No TV signal',es:'Sin señal TV'},time:'15 min',price:null,sla:15},
+    {name:{pt:'Fechadura / cofre',en:'Lock / safe',es:'Cerradura / caja fuerte'},time:'20 min',price:null,sla:20},
+  ]},
+  {id:'reception',icon:'🏨',label:{pt:'Receção',en:'Reception',es:'Recepción'},color:'#34d399',sector:'reception',items:[
+    {name:{pt:'Late checkout',en:'Late checkout',es:'Late checkout'},time:'5 min',price:null,sla:5},
+    {name:{pt:'Táxi / transfer',en:'Taxi / transfer',es:'Taxi / transfer'},time:'10 min',price:null,sla:10},
+    {name:{pt:'Informações turísticas',en:'Tourist information',es:'Información turística'},time:'5 min',price:null,sla:5},
+    {name:{pt:'Guardar bagagem',en:'Luggage storage',es:'Guardar equipaje'},time:'5 min',price:null,sla:5},
+    {name:{pt:'Duplicado do cartão',en:'Key card duplicate',es:'Duplicado de tarjeta'},time:'5 min',price:null,sla:5},
+  ]},
+];
+
+// Staff users — can be extended via admin panel
+let STAFF_USERS={
+  'cozinha@hotel.pt':{name:'João Cozinheiro',role:'funcionario',sector:'kitchen',label:{pt:'Cozinha',en:'Kitchen',es:'Cocina'}},
+  'housekeeping@hotel.pt':{name:'Maria Limpeza',role:'funcionario',sector:'housekeeping',label:{pt:'Housekeeping',en:'Housekeeping',es:'Housekeeping'}},
+  'manutencao@hotel.pt':{name:'Carlos Técnico',role:'funcionario',sector:'maintenance',label:{pt:'Manutenção',en:'Maintenance',es:'Mantenimiento'}},
+  'recepcao@hotel.pt':{name:'Ana Receção',role:'funcionario',sector:'reception',label:{pt:'Receção',en:'Reception',es:'Recepción'}},
+  'chefe@hotel.pt':{name:'Rui Chefe',role:'chefe_setor',sector:'kitchen',label:{pt:'Chefe Cozinha',en:'Kitchen Chief',es:'Jefe Cocina'}},
+  'supervisor@hotel.pt':{name:'Pedro Supervisor',role:'supervisor',sector:null,label:{pt:'Supervisor',en:'Supervisor',es:'Supervisor'}},
+  'gerente@hotel.pt':{name:'Sofia Gerente',role:'gerente',sector:null,label:{pt:'Gerente',en:'Manager',es:'Gerente'}},
+};
+
+const ROLE_COLORS={funcionario:'#60a5fa',chefe_setor:'#a78bfa',supervisor:'#fbbf24',gerente:'#d4a24e'};
+const SECTOR_LABELS={kitchen:'🍳 Cozinha',housekeeping:'🛏️ Housekeeping',maintenance:'🔧 Manutenção',reception:'🏨 Receção'};
+const STATUS_MAP={
+  novo:{label:{pt:'Novo',en:'New',es:'Nuevo'},color:'#fbbf24',bg:'#2a1500'},
+  andamento:{label:{pt:'A preparar',en:'Preparing',es:'Preparando'},color:'#60a5fa',bg:'#001530'},
+  pronto:{label:{pt:'Pronto p/ entrega',en:'Ready',es:'Listo'},color:'#a78bfa',bg:'#1a0030'},
+  a_caminho:{label:{pt:'A caminho',en:'On the way',es:'En camino'},color:'#fbbf24',bg:'#1a1500'},
+  entregue:{label:{pt:'Entregue',en:'Delivered',es:'Entregado'},color:'#34d399',bg:'#0a2a1a'},
+  cancelado:{label:{pt:'Cancelado',en:'Cancelled',es:'Cancelado'},color:'#fb7185',bg:'#2a0000'},
+};
+
+// ── ESTADO ─────────────────────────────────────────────────────────────────
+let tickets=[];
+let guestNotifs=[];
+let currentUser=null;
+let currentTab='dashboard';
+let dashFilter='todos';
+let histFilter='todos';
+let histSearch='';
+let selectedHist=null;
+let histDay=null;        // 'YYYY-MM-DD' do dia seleccionado; null = hoje
+let histRange='day';     // 'day' | '7days' | 'all'
+let currentLang='pt';
+let tvSector=null;
+let tvInterval=null;
+let gState={step:'login',room:'',name:'',cat:null,item:null,qty:1,note:'',error:'',activeTicketId:null,estadiaId:null};
+let estadias=[]; // cache em memória das estadias activas do hotel
+let estadiasLoaded=false;
+
+// ── LANG HELPER ────────────────────────────────────────────────────────────
+function T(key){const d=LANGS[currentLang]||LANGS.pt;return d[key]??LANGS.pt[key]??key;}
+function TL(obj){if(!obj)return'';if(typeof obj==='string')return obj;return obj[currentLang]||obj.pt||Object.values(obj)[0]||'';}
+
+function setLang(l){
+  currentLang=l;
+  renderAllLangBars();
+  renderHomePage();
+  renderGuest();
+  renderStaffLoginLabels();
+  if(currentUser) renderStaffView();
+}
+
+function langBarHTML(activeClass){
+  return['pt','en','es'].map(l=>`<button class="lang-btn ${currentLang===l?'active':''} ${activeClass}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join('');
+}
+
+function renderAllLangBars(){
+  ['home-lang-bar','staff-lang-bar','staff-top-lang'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML=langBarHTML('');
+  });
+  const gLang=document.getElementById('g-lang-btns');
+  if(gLang) gLang.innerHTML=langBarHTML('');
+}
+
+function renderHomePage(){
+  const el=(id,txt)=>{const e=document.getElementById(id);if(e)e.textContent=txt;};
+  const elHTML=(id,txt)=>{const e=document.getElementById(id);if(e)e.innerHTML=txt;};
+  el('home-staff-title',T('staffTitle'));
+  elHTML('home-staff-sub',T('staffSub').split('\\n').join('<br>'));
+  el('home-guest-title',T('guestTitle'));
+  elHTML('home-guest-sub',T('guestSub').split('\\n').join('<br>'));
+  el('home-footer',T('sysLabel'));
+  const back=document.getElementById('guest-back-btn');
+  if(back) back.textContent=T('backBtn');
+}
+
+function renderStaffLoginLabels(){
+  const el=(id,txt)=>{const e=document.getElementById(id);if(e)e.textContent=txt;};
+  el('staff-login-sub',T('staffLoginSub'));
+  el('lbl-email',T('emailLbl'));
+  el('lbl-pass',T('passLbl'));
+  el('btn-enter-staff',T('enterBtn'));
+  el('lbl-test-access',T('testAccess'));
+  el('btn-logout',T('logoutBtn'));
+  const tvLbl=document.getElementById('tv-btn-label');
+  if(tvLbl) tvLbl.textContent=T('tvMode');
+  const tvExit=document.getElementById('tv-exit-btn');
+  if(tvExit) tvExit.textContent='✕ '+T('tvMode');
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+// ── SESSÃO DO HÓSPEDE ────────────────────────────────────────────────────
+function saveGuestSession(){
+  try{localStorage.setItem('gp_guest',JSON.stringify({
+    room:gState.room, name:gState.name, estadiaId:gState.estadiaId,
+    activeTicketId:gState.activeTicketId, lang:currentLang
+  }));}catch(e){}
+}
+function clearGuestSession(){
+  try{localStorage.removeItem('gp_guest');}catch(e){}
+}
+
+// ── POLLING DO TRACKER ────────────────────────────────────────────────────
+let pollTimer=null;
+
+function startPolling(){
+  stopPolling();
+  doPoll();
+  pollTimer=setInterval(doPoll, 3000);
+}
+
+function stopPolling(){
+  if(pollTimer){ clearInterval(pollTimer); pollTimer=null; }
+}
+
+let _lastPollStatus = null; // status visto no poll anterior
+let _pollEstadiaCheckCounter = 0; // verifica estadia a cada N polls (não em todos)
+
+async function doPoll(){
+  if(!gState.room) return;
+  try{
+    // A cada 5 polls (~15s), verificar se a estadia continua activa
+    _pollEstadiaCheckCounter++;
+    if(_pollEstadiaCheckCounter >= 5 && gState.estadiaId){
+      _pollEstadiaCheckCounter = 0;
+      const e = await findEstadiaActiva(gState.room);
+      if(!e || e.id !== gState.estadiaId){
+        // Estadia foi encerrada — terminar sessão do hóspede
+        stopPolling();
+        clearGuestSession();
+        gState.estadiaId=null;
+        gState.activeTicketId=null;
+        gState.step='estadia_expired';
+        renderGuest();
+        return;
+      }
+    }
+    // Buscar tickets do quarto — filtrar pela estadia activa se houver
+    let q = db.from('tickets').select('*')
+      .eq('hotel_id', HOTEL_ID)
+      .eq('room_number', gState.room);
+    if(gState.estadiaId){
+      q = q.eq('estadia_id', gState.estadiaId);
+    }
+    const{data,error}=await q
+      .order('created_at',{ascending:false})
+      .limit(10);
+
+    if(error){ _debugLog('Poll error: '+JSON.stringify(error)); return; }
+    if(!data || !data.length){ _debugLog('Poll: sem tickets'); return; }
+
+    // Encontrar ticket activo OU o ticket que estava activo (pode ter ficado entregue/cancelado)
+    const active = data.find(t=>['novo','andamento','pronto','a_caminho'].includes(t.status));
+    const tracked = gState.activeTicketId ? data.find(t=>t.id===gState.activeTicketId) : null;
+
+    // Decidir qual ticket seguir
+    const t = active || tracked;
+    if(!t) return;
+
+    _debugLog('Poll: '+t.status+' '+t.id.slice(-6)+(active?'':' (sem activo)'));
+
+    const prevStatus = _lastPollStatus;
+    _lastPollStatus = t.status;
+
+    // Actualizar lista local
+    tickets = tickets.filter(x=>x.id!==t.id);
+    tickets = [t, ...tickets];
+
+    // Se há ticket activo diferente do actual, mudar para ele
+    if(active && gState.activeTicketId !== active.id){
+      _debugLog('Novo ticket: '+active.id.slice(-6));
+      gState.activeTicketId = active.id;
+      _lastPollStatus = active.status;
+      saveGuestSession();
+      if(gState.step==='home') renderGuest();
+      return;
+    }
+
+    // Definir activeTicketId se não estava definido
+    if(!gState.activeTicketId && t){
+      gState.activeTicketId = t.id;
+      saveGuestSession();
+    }
+
+    // Detectar mudança de status
+    if(prevStatus !== null && prevStatus !== t.status){
+      _debugLog('STATUS MUDOU: '+prevStatus+' → '+t.status);
+      if(t.status==='a_caminho'){
+        pushGuestNotif('🛵', T('onwayTitle'), `${t.item_name} ${T('onwaySub')}`, '#fbbf24', false, null);
+      }
+      if(t.status==='entregue'){
+        // Mostrar tracker com avaliação — NÃO limpar activeTicketId ainda
+        window._guestHistory = null;
+        if(gState.step==='home') renderGuest();
+        return;
+      }
+      if(t.status==='cancelado'){
+        stopPolling();
+        gState.activeTicketId=null;
+        saveGuestSession();
+        renderGuest();
+        return;
+      }
+    }
+
+    if(gState.step==='home') renderGuest();
+
+  }catch(e){ _debugLog('Poll exception: '+e.message); }
+}
+
+// Debug log visível no ecrã
+let _debugLines=[];
+function _debugLog(msg){
+  const t=new Date().toLocaleTimeString('pt-PT');
+  _debugLines.unshift('['+t+'] '+msg);
+  if(_debugLines.length>8) _debugLines=_debugLines.slice(0,8);
+  const el=document.getElementById('debug-log');
+  if(el) el.innerHTML=_debugLines.map(l=>'<div>'+l+'</div>').join('');
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+window.addEventListener('load', async()=>{
+  // Detectar idioma
+  const bl = navigator.language?.slice(0,2);
+  if(['pt','en','es'].includes(bl)) currentLang=bl;
+  renderAllLangBars();
+  renderHomePage();
+  renderStaffLoginLabels();
+
+  // QR Code na URL?
+  const url = new URLSearchParams(window.location.search);
+  const qr = url.get('quarto');
+
+  if(qr){
+    // Login via QR — validar contra estadia activa no Supabase
+    const estadia = await findEstadiaActiva(qr);
+    if(estadia){
+      gState.room = qr;
+      gState.name = estadia.guest_name || '';
+      gState.estadiaId = estadia.id;
+      gState.step = 'home';
+      saveGuestSession();
+      showPage('guest');
+      renderAllLangBars();
+      renderGuest();
+      startPolling();
+      return;
+    } else {
+      // QR válido mas sem estadia activa
+      gState.room = qr;
+      gState.step = 'no_estadia';
+      showPage('guest');
+      renderAllLangBars();
+      renderGuest();
+      return;
+    }
+  }
+
+  // Sessão guardada?
+  try{
+    const saved = JSON.parse(localStorage.getItem('gp_guest')||'null');
+    if(saved && saved.room && saved.estadiaId){
+      if(saved.lang && ['pt','en','es'].includes(saved.lang)) currentLang=saved.lang;
+      // Verificar se a estadia guardada ainda está activa
+      const estadia = await findEstadiaActiva(saved.room);
+      if(estadia && estadia.id === saved.estadiaId){
+        gState.room = saved.room;
+        gState.name = saved.name || estadia.guest_name || '';
+        gState.estadiaId = estadia.id;
+        gState.activeTicketId = saved.activeTicketId||null;
+        gState.step = 'home';
+        showPage('guest');
+        renderAllLangBars();
+        renderGuest();
+        startPolling();
+      } else {
+        // Estadia já foi encerrada — limpar sessão e mostrar mensagem
+        clearGuestSession();
+        if(saved.room){
+          gState.room = saved.room;
+          gState.step = 'estadia_expired';
+          showPage('guest');
+          renderAllLangBars();
+          renderGuest();
+        }
+      }
+    }
+  }catch(e){}
+});
+
+// ── NAVEGAÇÃO ──────────────────────────────────────────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+}
+function goGuest(){
+  showPage('guest');
+  renderAllLangBars();
+  // Se já temos estadia activa em memória, vai direto
+  if(gState.estadiaId && gState.room){
+    renderGuest();
+    startPolling();
+    return;
+  }
+  // Caso contrário, verificar URL e tentar carregar estadia
+  const url = new URLSearchParams(window.location.search);
+  const qr = url.get('quarto');
+  if(qr){
+    findEstadiaActiva(qr).then(estadia=>{
+      if(estadia){
+        gState.room=qr;
+        gState.name=estadia.guest_name||'';
+        gState.estadiaId=estadia.id;
+        gState.step='home';
+        saveGuestSession();
+        renderGuest();
+        startPolling();
+      } else {
+        gState.room=qr;
+        gState.step='no_estadia';
+        renderGuest();
+      }
+    });
+  } else {
+    gState.step='login';
+    renderGuest();
+  }
+}
+function goStaff(){ showPage('staff'); renderAllLangBars(); renderStaffLoginLabels(); }
+
+// ── GUEST RENDER ──────────────────────────────────────────────────────────
+function renderGuest(){
+  const tag = document.getElementById('g-room-tag');
+  const body = document.getElementById('g-body');
+  const lbtn = document.getElementById('g-logout-btn');
+  if(!body) return;
+  if(gState.step!=='login' && gState.room){
+    tag.textContent='🏠 '+gState.room; tag.className='room-tag on';
+    if(lbtn) lbtn.style.display='block';
+  } else {
+    tag.textContent='...'; tag.className='room-tag idle';
+    if(lbtn) lbtn.style.display='none';
+  }
+  body.innerHTML = buildGuestHTML();
+  renderAllLangBars();
+}
+
+let _ratingDone = false;
+
+// ── TRACKER + AVALIAÇÃO ───────────────────────────────────────────────────
+function buildTrackerHTML(){
+  const t = tickets.find(x=>x.id===gState.activeTicketId);
+  if(!t || t.status==='cancelado') return '';
+
+  const order  = ['novo','andamento','pronto','a_caminho','entregue'];
+  const labels = [T('t1'),T('t2'),T('t3'),T('t4'),T('t5')];
+  const times  = [t.created_at,t.started_at,t.ready_at,t.dispatched_at,t.delivered_at];
+  const isDelivered = t.status==='entregue';
+  const curIdx = order.indexOf(t.status);
+
+  const steps = labels.map((label,i)=>{
+    const done   = isDelivered || i<curIdx;
+    const active = !isDelivered && i===curIdx;
+    const cls    = done?'done':active?'active':'pending';
+    return `<div class="tracker-step">
+      <div class="tracker-dot ${cls}">${done?'✓':active?'●':'○'}</div>
+      <div class="tracker-info">
+        <div class="tracker-label" style="color:${done?'#34d399':active?'var(--gold)':'var(--muted)'}">${label}</div>
+        ${times[i]?`<div class="tracker-time">${fmt(times[i])}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const ratingHTML = isDelivered ? `
+    <div style="background:var(--dark);border:1px solid #34d39944;border-radius:14px;padding:16px;margin-top:8px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:28px">🍽️</span>
+        <div>
+          <div style="font-size:15px;font-weight:600;color:#34d399">✓ ${T('delivTitle')}</div>
+          <div style="font-size:13px;color:var(--muted)">${t.item_name}</div>
+        </div>
+      </div>
+      ${!_ratingDone&&!t.rating?`
+      <div style="border-top:1px solid var(--dark3);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:13px;color:var(--muted);text-align:center">${T('rateQ')}</div>
+        <div style="display:flex;gap:8px;justify-content:center">
+          ${['😞','😐','😊','🤩'].map((e,i)=>`<button onclick="submitRating('${t.id}',${i+1})" style="font-size:30px;background:var(--dark2);border:1px solid var(--dark3);border-radius:12px;padding:10px 14px;cursor:pointer">${e}</button>`).join('')}
+        </div>
+      </div>`:
+      `<div style="font-size:13px;color:#34d399;text-align:center;border-top:1px solid var(--dark3);padding-top:10px">✓ ${T('rateThx')}</div>`}
+    </div>` : '';
+
+  return `
+    <div style="font-size:12px;font-weight:600;color:${isDelivered?'#34d399':'var(--gold)'};letter-spacing:1px;margin-bottom:4px">
+      ${isDelivered?'✓ '+T('delivTitle'):'📍 '+T('trackTitle')}
+    </div>
+    <div class="tracker">${steps}</div>
+    ${ratingHTML}
+    ${t.status==='novo'?`<button class="btn btn-outline" style="font-size:13px;padding:10px;border-color:#fb718533;color:#fb7185;margin-top:4px" onclick="doCancel()">✕ ${T('cancelBtn')}</button>`:''}`;
+}
+
+async function submitRating(ticketId, score){
+  _ratingDone = true;
+  await db.from('tickets').update({rating:score}).eq('id',ticketId);
+  tickets = tickets.map(t=>t.id===ticketId?{...t,rating:score}:t);
+  renderGuest();
+  // Recarregar histórico e limpar tracker após 6 segundos
+  window._guestHistory = null;
+  setTimeout(()=>{
+    gState.activeTicketId = null;
+    _ratingDone = false;
+    window._guestHistory = null;
+    saveGuestSession();
+    stopPolling();
+    renderGuest();
+  }, 6000);
+}
+
+// ── HISTÓRICO DO HÓSPEDE ──────────────────────────────────────────────────
+async function loadGuestHistory(){
+  if(!gState.room) return [];
+  // Se temos uma estadia activa, filtrar APENAS por essa estadia
+  // (isto garante que o hóspede novo não vê histórico do anterior)
+  let q = db.from('tickets').select('*')
+    .eq('hotel_id',HOTEL_ID)
+    .eq('room_number',gState.room);
+  if(gState.estadiaId){
+    q = q.eq('estadia_id', gState.estadiaId);
+  }
+  const{data}=await q.order('created_at',{ascending:false}).limit(20);
+  return data||[];
+}
+
+function buildHistoryHTML(history){
+  if(!history||!history.length) return '';
+  const done = history.filter(t=>['entregue','cancelado'].includes(t.status));
+  if(!done.length) return '';
+
+  const statusIcon = s => ({entregue:'✅',cancelado:'❌',novo:'⏳',andamento:'🔵',pronto:'🟣',a_caminho:'🛵'}[s]||'•');
+  const statusColor = s => ({entregue:'#34d399',cancelado:'#fb7185'}[s]||'#7d8694');
+
+  return `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:12px;font-weight:600;color:var(--gold);letter-spacing:1px">📋 ${T('histTitle')||'Os seus pedidos'}</div>
+      ${done.map(t=>`
+        <div style="background:var(--dark);border:1px solid var(--dark3);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div style="flex:1">
+            <div style="font-size:14px;color:var(--text)">${t.item_name}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">${fmt(t.delivered_at||t.created_at)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+            <span style="font-size:12px;font-weight:600;color:${statusColor(t.status)}">${statusIcon(t.status)} ${TL(STATUS_MAP[t.status]?.label)||t.status}</span>
+            ${t.rating?`<span style="font-size:16px">${['😞','😐','😊','🤩'][t.rating-1]}</span>`:''}
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+
+// ── GUEST ACTIONS ────────────────────────────────────────────────────────
+async function doLogin(){
+  const room = document.getElementById('g-room')?.value?.trim();
+  const last  = document.getElementById('g-last')?.value?.trim();
+  if(!room){
+    gState.error=T('errLogin');
+    renderGuest();
+    return;
+  }
+  // Procurar estadia activa no quarto
+  const estadia = await findEstadiaActiva(room);
+  if(!estadia){
+    // Sem estadia activa neste quarto
+    gState.error=T('errLogin');
+    renderGuest();
+    return;
+  }
+  // Se a estadia tem guest_name, validar apelido (case-insensitive, contém)
+  // Se não tem, aceitar qualquer apelido
+  if(estadia.guest_name && last){
+    const guestLower = estadia.guest_name.toLowerCase();
+    const lastLower = last.toLowerCase();
+    if(!guestLower.includes(lastLower)){
+      gState.error=T('errLogin');
+      renderGuest();
+      return;
+    }
+  }
+  gState.room=room;
+  gState.name=estadia.guest_name||last||'';
+  gState.estadiaId=estadia.id;
+  gState.step='home'; gState.error='';
+  _lastPollStatus=null; _ratingDone=false;
+  window._guestHistory=null;
+  saveGuestSession();
+  renderGuest();
+  startPolling();
+}
+
+function gGo(s){ gState.step=s; renderGuest(); }
+function selCat(id){ gState.cat=id; gState.step='cat'; renderGuest(); }
+function selItem(i){ gState.item=CATS.find(x=>x.id===gState.cat).items[i]; gState.step='item'; gState.qty=1; renderGuest(); }
+function gQty(d){ gState.qty=Math.max(1,gState.qty+d); renderGuest(); }
+
+function gLogout(){
+  stopPolling();
+  clearGuestSession();
+  gState={step:'login',room:'',name:'',cat:null,item:null,qty:1,note:'',error:'',activeTicketId:null,estadiaId:null};
+  guestNotifs=[];
+  tickets=[];
+  _lastPollStatus=null;
+  _ratingDone=false;
+  window._guestHistory=null;
+  renderGuest();
+}
+
+function rateOrder(nid,score){
+  guestNotifs=guestNotifs.map(n=>n.id===nid?{...n,rated:true,score}:n);
+  const n=guestNotifs.find(x=>x.id===nid);
+  if(n?.ticketId) db.from('tickets').update({rating:score}).eq('id',n.ticketId);
+  renderGuest();
+}
+
+async function doSubmit(){
+  const c = CATS.find(x=>x.id===gState.cat);
+  // Verificar se ainda há estadia activa antes de submeter
+  if(!gState.estadiaId){
+    alert(T('noEstadiaSub'));
+    gState.step='no_estadia';
+    renderGuest();
+    return;
+  }
+  const{data,error}=await db.from('tickets').insert({
+    hotel_id:HOTEL_ID, room_number:gState.room, guest_name:gState.name,
+    estadia_id:gState.estadiaId,
+    category_name:TL(c.label), sector:c.sector, item_name:TL(gState.item.name),
+    item_price:gState.item.price?parseFloat(gState.item.price.replace('€','').trim()):null,
+    quantity:gState.qty, note:gState.note, status:'novo', sla_minutes:gState.item.sla,
+  }).select().single();
+  if(error){ alert('Erro: '+error.message); return; }
+  if(data){
+    gState.activeTicketId=data.id;
+    tickets=[data,...tickets];
+    _lastPollStatus='novo';
+    _ratingDone=false;
+    saveGuestSession();
+  }
+  gState.step='success'; gState.note='';
+  renderGuest();
+  startPolling();
+  setTimeout(()=>{ gState.step='home'; gState.cat=null; gState.item=null; renderGuest(); }, 2500);
+}
+
+async function doCancel(){
+  const t = tickets.find(x=>x.id===gState.activeTicketId);
+  if(!t){ alert('Pedido não encontrado.'); return; }
+  if(t.status!=='novo'){
+    alert('Só é possível cancelar enquanto o pedido está em "Novo".');
+    return;
+  }
+  if(!confirm(T('cancelConfirm'))) return;
+  const now=new Date().toISOString();
+  const{error}=await db.from('tickets')
+    .update({status:'cancelado', delivered_at:now})
+    .eq('id', t.id);
+  if(error){ alert('Erro ao cancelar: '+error.message); return; }
+  stopPolling();
+  tickets=tickets.map(x=>x.id===t.id?{...x,status:'cancelado'}:x);
+  gState.activeTicketId=null;
+  gState.step='cancelled';
+  saveGuestSession();
+  renderGuest();
+  setTimeout(()=>{ gState.step='home'; renderGuest(); }, 3000);
+}
+
+function pushGuestNotif(icon,title,msg,color,canRate,ticketId){
+  guestNotifs.unshift({id:Date.now(),icon,title,msg,color,canRate,ticketId,rated:false});
+  renderGuest();
+}
+
+// ── UTILITÁRIOS ───────────────────────────────────────────────────────────
+function fmt(d){ return d?new Date(d).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'—'; }
+function elMin(t){ return Math.floor((Date.now()-new Date(t.created_at))/60000); }
+function slaColor(t){
+  if(['entregue','cancelado'].includes(t.status)) return '#34d399';
+  const p=elMin(t)/(t.sla_minutes||20);
+  return p>=1?'#fb7185':p>=0.7?'#fbbf24':'#34d399';
+}
+function getAction(t){
+  if(t.status==='novo')      return{label:T('startPrep'),    next:'andamento',color:'#d4a24e'};
+  if(t.status==='andamento') return{label:T('readyDelivery'),next:'pronto',   color:'#a78bfa'};
+  if(t.status==='pronto'&&t.sector==='kitchen') return{label:T('dispatched'),next:'a_caminho',color:'#fbbf24'};
+  if(t.status==='pronto')    return{label:T('concludeBtn'),  next:'entregue', color:'#34d399'};
+  if(t.status==='a_caminho') return{label:T('deliveredBtn'), next:'entregue', color:'#34d399'};
+  return null;
+}
+function canDelete(){ return currentUser&&['gerente','chefe_setor'].includes(currentUser.role); }
+
+function pushToast(icon,title,msg,color){
+  const w=document.getElementById('toast-wrap');
+  const el=document.createElement('div');
+  el.className='toast'; el.style.borderLeftColor=color;
+  el.innerHTML=`<span style="font-size:20px">${icon}</span><div style="flex:1"><div style="font-size:13px;font-weight:600;margin-bottom:2px">${title}</div><div style="font-size:12px;color:#7d8694">${msg}</div></div><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+  w.appendChild(el); setTimeout(()=>el.remove(),6000);
+}
+
+
+
+function showModal(title,actions){
+  document.getElementById('modal-root').innerHTML=`
+    <div class="modal-overlay">
+      <div class="modal">
+        <div class="modal-title">${title}</div>
+        <div class="modal-actions">
+          ${actions.map((a,i)=>`<button class="btn" style="background:${a.color};flex:1;padding:12px;font-size:14px" onclick="modalAction(${i})">${a.label}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  window._modalActions=actions;
+}
+function modalAction(i){ if(window._modalActions&&window._modalActions[i]) window._modalActions[i].action(); }
+function hideModal(){ document.getElementById('modal-root').innerHTML=''; }
+
+function updateBadges(){
+  const n=tickets.filter(t=>['novo','pronto'].includes(t.status)).length;
+  const h=tickets.filter(t=>['entregue','cancelado'].includes(t.status)).length;
+  const bd=document.getElementById('nbadge-dashboard');
+  const bh=document.getElementById('nbadge-history');
+  if(bd){bd.textContent=n;bd.style.display=n>0?'flex':'none';}
+  if(bh){bh.textContent=h;bh.style.display=h>0?'flex':'none';}
+}
+
+// ── TV MODE ────────────────────────────────────────────────────────────────
+function enterTV(){
+  tvSector=currentUser?.sector||'kitchen';
+  showPage('tv');
+  const sl=document.getElementById('tv-sector-label');
+  if(sl) sl.textContent=SECTOR_LABELS[tvSector]||'';
+  renderTV();
+  tvInterval=setInterval(()=>{renderTV();updateClock();},30000);
+  updateClock();
+}
+function exitTV(){ clearInterval(tvInterval); tvInterval=null; showPage('staff'); }
+function updateClock(){ const el=document.getElementById('tv-clock'); if(el) el.textContent=new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}); }
+function renderTV(){
+  const cols=document.getElementById('tv-columns'); if(!cols) return;
+  const st=tickets.filter(t=>t.sector===tvSector&&!['entregue','cancelado'].includes(t.status)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const active=st.filter(t=>['novo','andamento'].includes(t.status));
+  const delivery=st.filter(t=>['pronto','a_caminho'].includes(t.status));
+  const rTV=(list)=>list.length===0?`<div class="tv-empty">${T('noTickets')}</div>`:list.map(t=>{
+    const el=elMin(t),sc=slaColor(t),pct=Math.min(1,el/(t.sla_minutes||20))*100,action=getAction(t);
+    const s=STATUS_MAP[t.status];
+    return`<div class="tv-ticket" style="border-left-color:${sc}">
+      <div class="tv-t-room">${t.room_number||'?'}</div>
+      <div class="tv-t-item">${t.item_name}</div>
+      <div class="tv-t-guest">${t.guest_name||''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="tv-t-time" style="color:${sc}">${el} min</div>
+        <span style="font-size:13px;font-weight:700;color:${s?.color};background:${s?.bg};padding:4px 12px;border-radius:20px">${TL(s?.label)}</span>
+      </div>
+      <div class="tv-sla"><div class="tv-sla-fill" style="width:${pct}%;background:${sc}"></div></div>
+      ${action?`<button class="tv-abtn" style="background:${action.color}" onclick="updateStatus('${t.id}','${action.next}')">${action.label}</button>`:''}
+    </div>`;}).join('');
+  cols.innerHTML=`
+    <div class="tv-col"><div class="tv-col-hdr"><span class="tv-col-title" style="color:#fbbf24">${T('activeCol')}</span><span class="tv-col-cnt">${active.length}</span></div><div class="tv-tlist">${rTV(active)}</div></div>
+    <div class="tv-col"><div class="tv-col-hdr"><span class="tv-col-title" style="color:#a78bfa">${T('deliveryCol')}</span><span class="tv-col-cnt">${delivery.length}</span></div><div class="tv-tlist">${rTV(delivery)}</div></div>`;
+}
+
+// ── SUPABASE STAFF ────────────────────────────────────────────────────────
+async function loadTickets(){
+  try{
+    let q=db.from('tickets').select('*').eq('hotel_id',HOTEL_ID).order('created_at',{ascending:false});
+    if(currentUser?.role==='funcionario') q=q.eq('sector',currentUser.sector);
+    if(currentUser?.role==='chefe_setor') q=q.eq('sector',currentUser.sector);
+    const{data}=await q;
+    if(data){ tickets=data; updateBadges(); renderStaffView(); }
+  }catch(e){ console.error('loadTickets:',e); }
+}
+
+function setupStaffRealtime(){
+  db.channel('staff-rt-final')
+    .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},(p)=>{
+      const t=p.new;
+      const restricted=['funcionario','chefe_setor'].includes(currentUser?.role);
+      if(restricted && t.sector!==currentUser.sector) return;
+      if(p.eventType==='INSERT'){
+        tickets=[t,...tickets];
+        pushToast('🔔',`Novo pedido — Quarto ${t.room_number}`,t.item_name,'#fbbf24');
+      } else if(p.eventType==='UPDATE'){
+        tickets=tickets.map(x=>x.id===t.id?t:x);
+      } else if(p.eventType==='DELETE'){
+        const deletedId=p.old?.id;
+        if(deletedId) tickets=tickets.filter(x=>x.id!==deletedId);
+      }
+      updateBadges(); renderStaffView();
+      if(tvSector) renderTV();
+    })
+    .on('postgres_changes',{event:'*',schema:'public',table:'estadias'},(p)=>{
+      // Sincronizar mudanças de estadias entre staff
+      if(p.eventType==='INSERT' && p.new.status==='activa'){
+        estadias = [...estadias.filter(e=>e.room_number!==p.new.room_number), p.new];
+      } else if(p.eventType==='UPDATE'){
+        if(p.new.status==='activa'){
+          estadias = [...estadias.filter(e=>e.id!==p.new.id), p.new];
+        } else {
+          estadias = estadias.filter(e=>e.id!==p.new.id);
+        }
+      } else if(p.eventType==='DELETE'){
+        const oldId=p.old?.id;
+        if(oldId) estadias = estadias.filter(e=>e.id!==oldId);
+      }
+      if(currentTab==='rooms') renderStaffView();
+    })
+    .on('postgres_changes',{event:'*',schema:'public',table:'rooms'},(p)=>{
+      // Normalizar payload (tabela usa 'number'/'type', nós usamos 'room_number'/'room_type')
+      const normalize=(r)=>r?{id:r.id,room_number:r.number,floor:r.floor,room_type:r.type||'standard',active:r.active}:null;
+      const newRow = normalize(p.new);
+      const oldRow = normalize(p.old);
+      if(p.eventType==='INSERT' && newRow && newRow.active!==false){
+        HOTEL_ROOMS_FULL = [...HOTEL_ROOMS_FULL.filter(r=>r.room_number!==newRow.room_number), newRow];
+        HOTEL_ROOMS_FULL.sort((a,b)=>(a.floor||0)-(b.floor||0) || a.room_number.localeCompare(b.room_number));
+      } else if(p.eventType==='UPDATE' && newRow){
+        if(newRow.active===false){
+          HOTEL_ROOMS_FULL = HOTEL_ROOMS_FULL.filter(r=>r.room_number!==newRow.room_number);
+        } else {
+          HOTEL_ROOMS_FULL = HOTEL_ROOMS_FULL.map(r=>r.room_number===newRow.room_number?newRow:r);
+          if(!HOTEL_ROOMS_FULL.find(r=>r.room_number===newRow.room_number)){
+            HOTEL_ROOMS_FULL.push(newRow);
+            HOTEL_ROOMS_FULL.sort((a,b)=>(a.floor||0)-(b.floor||0) || a.room_number.localeCompare(b.room_number));
+          }
+        }
+      } else if(p.eventType==='DELETE' && oldRow){
+        HOTEL_ROOMS_FULL = HOTEL_ROOMS_FULL.filter(r=>r.room_number!==oldRow.room_number);
+      }
+      HOTEL_ROOMS = HOTEL_ROOMS_FULL.map(r=>r.room_number);
+      if(currentTab==='rooms'||currentTab==='admin') renderStaffView();
+    }).subscribe();
+}
+
+async function updateStatus(id,newStatus){
+  const now=new Date().toISOString();
+  const upd={status:newStatus};
+  if(newStatus==='andamento') upd.started_at=now;
+  if(newStatus==='pronto')    upd.ready_at=now;
+  if(newStatus==='a_caminho') upd.dispatched_at=now;
+  if(newStatus==='entregue')  upd.delivered_at=now;
+  await db.from('tickets').update(upd).eq('id',id);
+  tickets=tickets.map(t=>t.id===id?{...t,...upd}:t);
+  const t=tickets.find(x=>x.id===id);
+  if(newStatus==='pronto'&&t?.sector==='kitchen'){
+    pushToast('🛵',`Quarto ${t.room_number} — Pronto`,`${t.item_name} aguarda entrega`,'#a78bfa');
+  }
+  if(newStatus==='pronto'&&t?.sector!=='kitchen'){
+    const d={status:'entregue',delivered_at:now};
+    tickets=tickets.map(x=>x.id===id?{...x,...d}:x);
+    await db.from('tickets').update(d).eq('id',id);
+  }
+  updateBadges(); renderStaffView();
+  if(tvSector) renderTV();
+}
+
+async function deleteTicket(id){
+  showModal(T('confirmDelete'),[
+    {label:T('yes'),color:'var(--red)',action:async()=>{
+      await db.from('tickets').delete().eq('id',id);
+      tickets=tickets.filter(t=>t.id!==id);
+      updateBadges(); renderStaffView();
+      hideModal();
+    }},
+    {label:T('no'),color:'var(--dark3)',action:hideModal},
+  ]);
+}
+
+// ── STAFF LOGIN ────────────────────────────────────────────────────────────
+function doStaffLogin(){
+  const email=document.getElementById('s-email').value.trim().toLowerCase();
+  const pass=document.getElementById('s-pass').value;
+  const user=STAFF_USERS[email];
+  const errEl=document.getElementById('s-err');
+  if(user&&pass==='123456'){
+    currentUser={email,...user};
+    document.getElementById('staff-login-wrap').style.display='none';
+    const app=document.getElementById('staff-app');app.style.display='flex';
+    document.getElementById('s-user-name').textContent=user.name;
+    const rb=document.getElementById('s-role-badge');
+    const roleKey=user.role;
+    rb.textContent=TL(user.label);
+    rb.style.background=ROLE_COLORS[roleKey]+'22';rb.style.color=ROLE_COLORS[roleKey];rb.style.border='1px solid '+ROLE_COLORS[roleKey]+'44';
+    if(user.sector){const tvb=document.getElementById('tv-btn');if(tvb)tvb.style.display='block';}
+    errEl.innerHTML='';
+    loadTickets();loadEstadias();loadRooms();setupStaffRealtime();renderNav();renderStaffView();renderAllLangBars();renderStaffLoginLabels();
+  }else{errEl.innerHTML=`<div class="err">${T('errLogin')}</div>`;}
+}
+function doStaffLogout(){
+  currentUser=null;tickets=[];
+  document.getElementById('staff-login-wrap').style.display='flex';
+  document.getElementById('staff-app').style.display='none';
+  document.getElementById('s-email').value='';document.getElementById('s-pass').value='';
+  const tvb=document.getElementById('tv-btn');if(tvb)tvb.style.display='none';
+}
+
+// ── STAFF NAV ──────────────────────────────────────────────────────────────
+function renderNav(){
+  const tabs=[{id:'dashboard',label:T('tabDash')},{id:'history',label:T('tabHist')}];
+  // Tab "Quartos" para quem gere check-ins: recepção, housekeeping, supervisor, gerente
+  const canManageRooms = currentUser?.role==='gerente'
+    || currentUser?.role==='supervisor'
+    || currentUser?.sector==='reception'
+    || currentUser?.sector==='housekeeping';
+  if(canManageRooms) tabs.push({id:'rooms',label:T('tabRooms')});
+  if(['gerente','supervisor','chefe_setor'].includes(currentUser?.role)) tabs.push({id:'admin',label:T('tabAdmin')});
+  document.getElementById('s-nav').innerHTML=tabs.map(t=>`
+    <button class="ntab ${currentTab===t.id?'active':''}" onclick="switchTab('${t.id}')" id="ntab-${t.id}">
+      ${t.label}
+      ${t.id==='dashboard'?'<span class="nbadge" id="nbadge-dashboard" style="display:none">0</span>':''}
+      ${t.id==='history'?'<span class="nbadge" id="nbadge-history" style="background:#60a5fa;display:none">0</span>':''}
+    </button>`).join('');
+  updateBadges();
+}
+function switchTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('ntab-'+tab)?.classList.add('active');
+  // Se entrou no tab de quartos, carregar estadias
+  if(tab==='rooms'){
+    Promise.all([loadEstadias(), loadRooms()]).then(()=>renderStaffView());
+  } else {
+    renderStaffView();
+  }
+}
+function renderStaffView(){
+  const v=document.getElementById('s-view');if(!v)return;
+  if(currentTab==='dashboard')v.innerHTML=renderDashboard();
+  else if(currentTab==='history')v.innerHTML=renderHistory();
+  else if(currentTab==='rooms')v.innerHTML=renderRooms();
+  else if(currentTab==='admin')v.innerHTML=renderAdmin();
+}
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+function renderDashboard(){
+  // Cabeçalho de data de hoje
+  const hoje = new Date();
+  const dows = {pt:['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],
+                en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+                es:['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado']};
+  const monthsShort = {pt:['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'],
+                       en:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],
+                       es:['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC']};
+  const monthsLong = {pt:['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],
+                      en:['January','February','March','April','May','June','July','August','September','October','November','December'],
+                      es:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']};
+  const L = currentLang||'pt';
+  const dow = (dows[L]||dows.pt)[hoje.getDay()];
+  const mShort = (monthsShort[L]||monthsShort.pt)[hoje.getMonth()];
+  const mLong = (monthsLong[L]||monthsLong.pt)[hoje.getMonth()];
+  const dateLine = L==='en' ? `${mLong} ${hoje.getDate()}, ${hoje.getFullYear()}` : `${hoje.getDate()} ${L==='es'?'de ':'de '}${mLong} ${L==='es'?'de ':'de '}${hoje.getFullYear()}`;
+  const liveLabel = {pt:'ao vivo',en:'live',es:'en directo'}[L]||'ao vivo';
+  const realtimeLabel = {pt:'Tempo real',en:'Real time',es:'Tiempo real'}[L]||'Tempo real';
+
+  const sectorRestricted=['funcionario','chefe_setor'].includes(currentUser?.role);
+  const canFilter=!sectorRestricted;
+  const allSectors=[T('allSectors'),...Object.values(SECTOR_LABELS)];
+  const filtered=tickets.filter(t=>{
+    if(sectorRestricted)return t.sector===currentUser.sector;
+    if(dashFilter!==T('allSectors'))return(SECTOR_LABELS[t.sector]||t.sector)===dashFilter;
+    return true;
+  }).filter(t=>t.status!=='cancelado'||canDelete());
+  const counts={};tickets.forEach(t=>{counts[t.status]=(counts[t.status]||0)+1;});
+  const COLS=[{label:T('activeCol'),statuses:['novo','andamento']},{label:T('deliveryCol'),statuses:['pronto','a_caminho']},{label:T('doneCol'),statuses:['entregue']}];
+  return`<div>
+    <div class="date-header">
+      <div style="display:flex;align-items:center;gap:11px">
+        <div class="date-box">
+          <span class="date-box-m">${mShort}</span>
+          <span class="date-box-d">${hoje.getDate()}</span>
+        </div>
+        <div>
+          <div style="font-size:14px;color:var(--text);font-weight:500">${dow}</div>
+          <div style="font-size:11px;color:var(--muted)">${dateLine} · ${liveLabel}</div>
+        </div>
+      </div>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span>${realtimeLabel}</span>
+      </div>
+    </div>
+    <div class="board-hdr"><div class="stats-row">${[['#fbbf24',counts.novo||0,T('newTickets')],['#60a5fa',counts.andamento||0,T('preparing')],['#a78bfa',counts.pronto||0,T('ready')],['#fbbf24',counts.a_caminho||0,T('onway')]].map(([c,n,l])=>`<div class="stat"><span style="color:${c}">●</span> ${n} ${l}</div>`).join('')}</div></div>
+    ${canFilter?`<div class="frow">${allSectors.map(s=>`<button class="fbtn ${dashFilter===s?'active':''}" onclick="setDF('${s}')">${s}</button>`).join('')}</div>`:''}
+    <div class="columns">${COLS.map(col=>{
+      const ct=filtered.filter(t=>col.statuses.includes(t.status)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+      return`<div class="column"><div class="col-hdr"><span class="col-title">${col.label}</span><span class="col-cnt">${ct.length}</span></div><div class="tlist">${ct.length===0?`<div class="empty">${T('noTickets')}</div>`:ct.map(t=>renderTicket(t)).join('')}</div></div>`;
+    }).join('')}</div></div>`;
+}
+function renderTicket(t){
+  const el=elMin(t),sc=slaColor(t),pct=Math.min(1,el/(t.sla_minutes||20))*100,action=getAction(t),s=STATUS_MAP[t.status]||STATUS_MAP.novo;
+  const canDel=canDelete();
+  return`<div class="ticket" style="border-left-color:${sc}">
+    <div class="t-top"><div><span class="t-room">${t.room_number||'?'}</span><span class="t-guest"> ${t.guest_name||''}</span></div><span class="sbadge" style="color:${s.color};background:${s.bg}">${TL(s.label)}</span></div>
+    <div class="t-item">${t.item_name}</div>
+    ${t.note?`<div class="t-note">"${t.note}"</div>`:''}
+    <div class="t-meta"><span style="color:#666">${SECTOR_LABELS[t.sector]||t.sector||''}</span><span style="color:${sc};font-weight:600">${t.status==='entregue'?'✓':el+' min'}</span></div>
+    ${!['entregue','cancelado'].includes(t.status)?`<div class="sla-bar"><div class="sla-fill" style="width:${pct}%;background:${sc}"></div></div>`:''}
+    ${action?`<button class="abtn" style="background:${action.color}" onclick="updateStatus('${t.id}','${action.next}')">${action.label}</button>`:''}
+    ${canDel?`<button class="del-btn" onclick="deleteTicket('${t.id}')">🗑 ${T('deleteTicket')}</button>`:''}
+  </div>`;
+}
+function setDF(s){dashFilter=s;renderStaffView();}
+
+// ── HISTORY ────────────────────────────────────────────────────────────────
+function renderHistory(){
+  // ── Navegação por dia ──
+  const L = currentLang||'pt';
+  const todayStr = new Date().toISOString().slice(0,10);
+  const selDay = histDay || todayStr;
+
+  // Filtrar tickets pelo período seleccionado
+  const inRange=(t)=>{
+    if(!t.created_at) return false;
+    const d = new Date(t.created_at).toISOString().slice(0,10);
+    if(histRange==='all') return true;
+    if(histRange==='7days'){
+      const limit = new Date(); limit.setDate(limit.getDate()-7);
+      return new Date(t.created_at) >= limit;
+    }
+    return d === selDay; // 'day'
+  };
+
+  const done=tickets.filter(t=>['entregue','cancelado'].includes(t.status)).filter(inRange);
+  const search=histSearch.toLowerCase();
+  const sectors=[T('allSectorsHist'),...new Set(done.map(t=>SECTOR_LABELS[t.sector]||t.sector).filter(Boolean))];
+  const avgT=()=>{const v=done.filter(t=>t.delivered_at&&t.status==='entregue');if(!v.length)return'—';return Math.round(v.reduce((a,t)=>a+(new Date(t.delivered_at)-new Date(t.created_at)),0)/v.length/60000)+' min';};
+  const completed=done.filter(t=>t.status==='entregue');
+  const slaOk=completed.filter(t=>t.delivered_at&&(new Date(t.delivered_at)-new Date(t.created_at))/60000<=(t.sla_minutes||20)).length;
+  const slaRate=completed.length?Math.round(slaOk/completed.length*100):0;
+  const rated=completed.filter(t=>t.rating);
+  const avgR=rated.length?(rated.reduce((a,t)=>a+t.rating,0)/rated.length).toFixed(1):'—';
+  const filtered=done.filter(t=>{
+    const ms=!search||(t.room_number||'').includes(search)||(t.guest_name||'').toLowerCase().includes(search)||t.item_name.toLowerCase().includes(search);
+    const isAll = histFilter===T('allSectorsHist') || histFilter==='todos' || histFilter==='all';
+    const mf=isAll||(SECTOR_LABELS[t.sector]||t.sector)===histFilter;
+    return ms&&mf;
+  });
+
+  // Label do dia seleccionado
+  const dows={pt:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],es:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']};
+  const monthsShort={pt:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],es:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']};
+  const selDate = new Date(selDay+'T00:00:00');
+  const dayLabel = `${(dows[L]||dows.pt)[selDate.getDay()]}, ${selDate.getDate()} ${(monthsShort[L]||monthsShort.pt)[selDate.getMonth()]}`;
+  const isToday = selDay===todayStr;
+  const labels={today:{pt:'Hoje',en:'Today',es:'Hoy'},yesterday:{pt:'Ontem',en:'Yesterday',es:'Ayer'},days7:{pt:'7 dias',en:'7 days',es:'7 días'},pickDate:{pt:'Escolher data',en:'Pick date',es:'Elegir fecha'},liveSub:{pt:'hoje',en:'today',es:'hoy'}};
+  const lb=(k)=>labels[k][L]||labels[k].pt;
+
+  // Só mostra navegador de dia quando o range é 'day'
+  const showDayNav = histRange==='day';
+
+  return`<div class="hist-wrap">
+    <!-- Navegador de dia -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div class="admin-card-title" style="margin-bottom:0">${T('tabHist').replace(/^[^\s]+\s/,'')}</div>
+      ${showDayNav?`<div style="display:flex;align-items:center;gap:4px;background:var(--dark2);border:1px solid var(--dark3);border-radius:10px;padding:4px">
+        <button class="day-nav" onclick="histDayShift(-1)">‹</button>
+        <div style="padding:0 14px;text-align:center;min-width:120px">
+          <div style="font-size:13px;color:var(--text);font-weight:500">${dayLabel}</div>
+          ${isToday?`<div style="font-size:10px;color:var(--muted)">${lb('liveSub')}</div>`:''}
+        </div>
+        <button class="day-nav" onclick="histDayShift(1)" ${isToday?'disabled style="opacity:.3;cursor:not-allowed"':''}>›</button>
+      </div>`:''}
+    </div>
+
+    <!-- Atalhos de período -->
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <button class="rfilt ${histRange==='day'&&isToday?'active':''}" onclick="histSetToday()">${lb('today')}</button>
+      <button class="rfilt ${histRange==='day'&&selDay===yesterdayStr()?'active':''}" onclick="histSetYesterday()">${lb('yesterday')}</button>
+      <button class="rfilt ${histRange==='7days'?'active':''}" onclick="histSetRange('7days')">${lb('days7')}</button>
+      <button class="rfilt ${histRange==='all'?'active':''}" onclick="histSetRange('all')">${T('allSectorsHist').startsWith('Todos')?'Tudo':'All'}</button>
+      <label class="rfilt" style="cursor:pointer;display:inline-flex;align-items:center;gap:5px;position:relative">
+        ${lb('pickDate')} ▾
+        <input type="date" max="${todayStr}" value="${selDay}" onchange="histPickDate(this.value)" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+      </label>
+    </div>
+
+    <div class="kpi-grid">${[[done.length,T('donePedidos'),'#d4a24e'],[avgT(),T('avgTime'),'#d4a24e'],[slaRate+'%',T('slaLabel'),slaRate>=80?'#34d399':'#fb7185'],[avgR+' ⭐',T('ratingLabel'),'#d4a24e']].map(([v,l,c])=>`<div class="kpi" style="border-color:${c}44"><div class="kpi-val" style="color:${c}">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <input class="search-input" placeholder="⌕  ..." value="${histSearch}" oninput="histSearch=this.value;renderStaffView()">
+      <div class="frow" style="padding:0">${sectors.map(s=>{const isAllBtn=s===T('allSectorsHist');const active=(histFilter===s)||(isAllBtn&&(histFilter==='todos'||histFilter==='all'));return`<button class="fbtn ${active?'active':''}" onclick="setHF('${s}')">${s}</button>`;}).join('')}</div>
+    </div>
+    <div class="htable">
+      <div class="hth"><span style="flex:.5">#</span><span style="flex:.7">${T('roomLabel')}</span><span style="flex:1.5">Nome</span><span style="flex:2">${T('itemLbl')}</span><span style="flex:1">Setor</span><span style="flex:.8">${T('t1')}</span><span style="flex:.8">${T('t5')}</span><span style="flex:.7">Total</span><span style="flex:.5">SLA</span><span style="flex:.5">⭐</span></div>
+      ${filtered.length===0?`<div style="padding:40px;text-align:center;color:#555">${T('noResults')}</div>`:filtered.map(t=>{
+        const total=t.delivered_at&&t.status==='entregue'?Math.round((new Date(t.delivered_at)-new Date(t.created_at))/60000):null;
+        const ok=total!==null&&total<=(t.sla_minutes||20);
+        const exp=selectedHist===t.id;
+        const s=STATUS_MAP[t.status];
+        return`<div class="hrow" onclick="toggleH('${t.id}')">
+          <span style="flex:.5;color:#555;font-size:11px">#${t.id.slice(-4)}</span>
+          <span style="flex:.7;color:#d4a24e;font-weight:700">${t.room_number||'?'}</span>
+          <span style="flex:1.5">${t.guest_name||'—'}</span>
+          <span style="flex:2">${t.item_name}</span>
+          <span style="flex:1;font-size:12px;color:#7d8694">${SECTOR_LABELS[t.sector]||t.sector||'—'}</span>
+          <span style="flex:.8;font-size:12px;color:#7d8694">${fmt(t.created_at)}</span>
+          <span style="flex:.8;font-size:12px;color:#7d8694">${fmt(t.delivered_at)}</span>
+          <span style="flex:.7;font-size:12px">${total?total+' min':'—'}</span>
+          <span style="flex:.5">${t.status==='cancelado'?`<span style="color:#fb7185;font-size:10px">✕</span>`:total!==null?`<span style="color:${ok?'#34d399':'#fb7185'};font-weight:700">${ok?'✓':'✗'}</span>`:'—'}</span>
+          <span style="flex:.5">${t.rating?['😞','😐','😊','🤩'][t.rating-1]:'—'}</span>
+          ${exp?`<div class="hdetail">
+            <div style="font-size:13px;font-weight:600;color:#d4a24e;margin-bottom:4px">${T('timeline')}</div>
+            ${t.status==='cancelado'?`<div style="font-size:13px;color:#fb7185;margin-bottom:10px">✕ ${T('cancelledStatus')}</div>`:''}
+            <div class="tline">${[[T('st1'),t.created_at],[T('st2'),t.started_at],[T('st3'),t.ready_at],[T('st4'),t.dispatched_at],[T('st5'),t.delivered_at]].map(([lb,tm])=>`<div class="tl-item"><span style="font-size:16px;width:24px;text-align:center">●</span><div><div style="font-size:13px">${lb}</div><div style="font-size:12px;color:#7d8694">${fmt(tm)}</div></div></div>`).join('')}</div>
+            ${t.note?`<div style="margin-top:10px;font-size:13px;color:#7d8694;border-top:1px solid #243041;padding-top:10px">💬 "${t.note}"</div>`:''}
+            ${t.rating?`<div style="margin-top:8px;font-size:13px;color:#7d8694">⭐ ${T('ratingLabels')[t.rating-1]}</div>`:''}
+          </div>`:''}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+function setHF(s){histFilter=s;renderStaffView();}
+function toggleH(id){selectedHist=selectedHist===id?null:id;renderStaffView();}
+function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.toISOString().slice(0,10);}
+function histDayShift(delta){
+  const base=new Date((histDay||new Date().toISOString().slice(0,10))+'T00:00:00');
+  base.setDate(base.getDate()+delta);
+  const todayStr=new Date().toISOString().slice(0,10);
+  const newStr=base.toISOString().slice(0,10);
+  if(newStr>todayStr) return; // não deixa ir para o futuro
+  histDay=newStr; histRange='day'; renderStaffView();
+}
+function histSetToday(){histDay=null;histRange='day';renderStaffView();}
+function histSetYesterday(){histDay=yesterdayStr();histRange='day';renderStaffView();}
+function histSetRange(r){histRange=r;renderStaffView();}
+function histPickDate(v){if(v){histDay=v;histRange='day';renderStaffView();}}
+
+// ── QUARTOS / ESTADIAS ────────────────────────────────────────────────────
+let roomFilter='all';        // all | occ | free
+let roomSearch='';           // texto de pesquisa
+let collapsedFloors={};      // {andar: true/false}
+let _floorsInitDone=false;   // controla colapso automático inicial
+
+function renderRooms(){
+  const sectorRestricted = currentUser?.sector==='housekeeping';
+
+  if(!HOTEL_ROOMS_FULL.length){
+    return `<div class="admin-wrap">
+      <div class="admin-sec">
+        <div class="admin-title">${T('roomsTitle')}</div>
+        <p style="font-size:13px;color:var(--muted);padding:20px 0;text-align:center">
+          ${currentUser?.role==='gerente'?'Nenhum quarto cadastrado. Vá a ⚙️ Configurações → Quartos do Hotel para adicionar.':'Aguarde — quartos ainda não cadastrados pelo gerente.'}
+        </p>
+      </div>
+    </div>`;
+  }
+
+  // Agrupar por andar
+  const byFloor = {};
+  HOTEL_ROOMS_FULL.forEach(r=>{
+    const f = r.floor || 0;
+    if(!byFloor[f]) byFloor[f]=[];
+    byFloor[f].push(r.room_number);
+  });
+  const floors = Object.keys(byFloor).sort((a,b)=>parseInt(a)-parseInt(b));
+
+  // Colapso por defeito: todos fechados excepto o primeiro andar (uma vez só)
+  if(!_floorsInitDone){
+    _floorsInitDone=true;
+    floors.forEach((f,i)=>{ collapsedFloors[f] = (i!==0); });
+  }
+
+  const totalRooms = HOTEL_ROOMS_FULL.length;
+  const ocupados = estadias.length;
+  const vazios = totalRooms - ocupados;
+  const q = roomSearch.toLowerCase();
+
+  // Construir secções de andar
+  let floorSections='';
+  let anyShown=false;
+  floors.forEach(f=>{
+    let roomsInFloor = byFloor[f].slice();
+    // Aplicar filtro de estado
+    if(roomFilter==='occ') roomsInFloor=roomsInFloor.filter(r=>estadias.some(e=>e.room_number===r));
+    if(roomFilter==='free') roomsInFloor=roomsInFloor.filter(r=>!estadias.some(e=>e.room_number===r));
+    // Aplicar pesquisa
+    if(q) roomsInFloor=roomsInFloor.filter(r=>r.toLowerCase().includes(q));
+    if(!roomsInFloor.length) return;
+    anyShown=true;
+
+    const label = f==='0' ? 'Sem andar' : 'Andar '+f;
+    const isCol = collapsedFloors[f];
+    floorSections += `<div style="margin-bottom:16px">
+      ${floors.length>1?`<div class="rfloor-hdr" onclick="toggleFloor('${f}')">
+        <span>${label.toUpperCase()} · ${roomsInFloor.length} ${roomsInFloor.length===1?'QUARTO':'QUARTOS'}</span>
+        <span style="color:var(--gold);font-size:13px;font-weight:600">${isCol?'▸':'▾'}</span>
+      </div>`:''}
+      ${isCol?'':`<div class="rgrid">${roomsInFloor.map(r=>renderRoomCard(r)).join('')}</div>`}
+    </div>`;
+  });
+
+  return `<div class="admin-wrap">
+    <div class="admin-sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div class="admin-title">${T('roomsTitle')}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">
+            <span style="color:var(--green)">● ${ocupados} ocupado${ocupados!==1?'s':''}</span>
+            &nbsp;·&nbsp;<span>○ ${vazios} vazio${vazios!==1?'s':''}</span>
+            &nbsp;·&nbsp;<span>${totalRooms} total</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="position:relative">
+            <span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#666;font-size:14px">⌕</span>
+            <input class="rooms-search" type="text" placeholder="Procurar…" value="${roomSearch}" oninput="onRoomSearch(this.value)" id="rooms-search-input">
+          </div>
+          <button class="small-btn" onclick="Promise.all([loadEstadias(),loadRooms()]).then(()=>renderStaffView())" style="border-color:var(--dark3)"><span style="font-size:13px">↻</span></button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;margin:14px 0 18px">
+        <button class="rfilt ${roomFilter==='all'?'active':''}" onclick="setRoomFilter('all')">Todos</button>
+        <button class="rfilt ${roomFilter==='occ'?'active':''}" onclick="setRoomFilter('occ')">Ocupados</button>
+        <button class="rfilt ${roomFilter==='free'?'active':''}" onclick="setRoomFilter('free')">Vazios</button>
+      </div>
+
+      ${sectorRestricted?`<p style="font-size:13px;color:var(--muted);margin-bottom:12px">${T('roomCleanBtn')} encerra a estadia activa do quarto.</p>`:''}
+
+      ${anyShown?floorSections:`<div style="text-align:center;color:#555;font-size:13px;padding:30px 0">Nenhum quarto encontrado</div>`}
+    </div>
+  </div>`;
+}
+
+function renderRoomCard(room){
+  const estadia = estadias.find(e=>e.room_number===room);
+  const ocupado = !!estadia;
+  const roomInfo = HOTEL_ROOMS_FULL.find(r=>r.room_number===room);
+  const tipo = roomInfo?.room_type || 'standard';
+  const sectorRestricted = currentUser?.sector==='housekeeping';
+
+  if(ocupado){
+    const guestName = estadia.guest_name||'';
+    return `<div class="rcard occ" onclick="openRoomPopup('${room}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--text)">${room}</div>
+          <div style="font-size:12px;color:#aaa;margin-top:1px">${guestName||'—'}</div>
+        </div>
+        <span class="rbadge on">${T('roomOccupied').toUpperCase()}</span>
+      </div>
+      <div style="font-size:11px;color:#666;margin-top:6px">${T('untilDate')} ${formatDateShort(estadia.check_out_previsto)}</div>
+    </div>`;
+  }
+
+  // Vazio — housekeeping não pode fazer check-in
+  if(sectorRestricted){
+    return `<div class="rcard free dim">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--muted2)">${room}</div>
+          <div style="font-size:12px;color:#555;margin-top:1px">${tipo}</div>
+        </div>
+        <span class="rbadge off">${T('roomEmpty').toUpperCase()}</span>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="rcard free" onclick="openRoomPopup('${room}')">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:var(--muted2)">${room}</div>
+        <div style="font-size:12px;color:#555;margin-top:1px">${tipo}</div>
+      </div>
+      <span class="rbadge off">${T('roomEmpty').toUpperCase()}</span>
+    </div>
+    <div style="font-size:11px;color:var(--gold);margin-top:6px;display:flex;align-items:center;gap:3px"><span style="font-size:12px">+</span> check-in</div>
+  </div>`;
+}
+
+function formatDateShort(d){
+  if(!d) return '';
+  const date = new Date(d+'T00:00:00');
+  const months = {pt:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
+                  en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+                  es:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']};
+  const m = (months[currentLang]||months.pt)[date.getMonth()];
+  return date.getDate()+' '+m;
+}
+
+// ── Pesquisa / filtros / colapso (sem re-render total, preserva foco) ──────
+function onRoomSearch(val){
+  roomSearch=val;
+  // Re-render mas preservar foco e cursor no input
+  renderStaffView();
+  const inp=document.getElementById('rooms-search-input');
+  if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); }
+}
+function setRoomFilter(f){ roomFilter=f; renderStaffView(); }
+function toggleFloor(f){ collapsedFloors[f]=!collapsedFloors[f]; renderStaffView(); }
+
+// ── POP-UP de acções ──────────────────────────────────────────────────────
+function openRoomPopup(room){
+  const estadia = estadias.find(e=>e.room_number===room);
+  const ocupado = !!estadia;
+  const sectorRestricted = currentUser?.sector==='housekeeping';
+
+  let inner='';
+  if(ocupado){
+    const guestName = estadia.guest_name||'—';
+    if(sectorRestricted){
+      // Housekeeping: só "quarto pronto"
+      inner = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:20px;font-weight:600">${room}</span>
+            <span class="rbadge on">${T('roomOccupied').toUpperCase()}</span>
+          </div>
+          <span onclick="closeRoomPopup()" style="color:#666;font-size:18px;cursor:pointer">×</span>
+        </div>
+        <div style="font-size:13px;color:#aaa;border-bottom:1px solid var(--dark3);padding-bottom:12px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:#666">Hóspede</span><span>${guestName}</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#666">Check-out</span><span>${formatDateShort(estadia.check_out_previsto)}, 12h</span></div>
+        </div>
+        <button class="abtn" style="background:var(--blue)" onclick="confirmCheckout('${room}','${estadia.id}','housekeeping')">${T('roomCleanBtn')}</button>`;
+    } else {
+      inner = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:20px;font-weight:600">${room}</span>
+            <span class="rbadge on">${T('roomOccupied').toUpperCase()}</span>
+          </div>
+          <span onclick="closeRoomPopup()" style="color:#666;font-size:18px;cursor:pointer">×</span>
+        </div>
+        <div style="font-size:13px;color:#aaa;border-bottom:1px solid var(--dark3);padding-bottom:12px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="color:#666">Hóspede</span><span>${guestName}</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#666">Check-out</span><span>${formatDateShort(estadia.check_out_previsto)}, 12h</span></div>
+        </div>
+        <button class="abtn" style="background:#7a2030" onclick="confirmCheckout('${room}','${estadia.id}','manual')">${T('confirmCheckout')}</button>
+        <button class="del-btn" style="border-color:var(--dark3);color:var(--gold);margin-top:8px" onclick="askExtend('${room}','${estadia.id}','${estadia.check_out_previsto}')"><span style="font-size:13px;vertical-align:-2px">📅</span> ${T('extendStay')}</button>`;
+    }
+  } else {
+    // Vazio — formulário de check-in
+    const defaultDate = new Date();
+    defaultDate.setDate(defaultDate.getDate()+3);
+    const defaultDateStr = defaultDate.toISOString().slice(0,10);
+    inner = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:20px;font-weight:600">${room}</span>
+          <span class="rbadge off">${T('roomEmpty').toUpperCase()}</span>
+        </div>
+        <span onclick="closeRoomPopup()" style="color:#666;font-size:18px;cursor:pointer">×</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px">${T('newCheckinTitle')}</div>
+      <div style="margin-bottom:10px">
+        <div class="rp-lbl">${T('checkoutDateLbl').toUpperCase()}</div>
+        <input type="date" id="popup-checkin-date" value="${defaultDateStr}" min="${new Date().toISOString().slice(0,10)}">
+      </div>
+      <div style="margin-bottom:16px">
+        <div class="rp-lbl">${T('guestNameOptional').toUpperCase()}</div>
+        <input type="text" id="popup-checkin-name" placeholder="Ex: Silva">
+      </div>
+      <button class="abtn" style="background:var(--gold)" onclick="confirmCheckin('${room}')">${T('confirmCheckin')}</button>`;
+  }
+
+  // Criar overlay
+  let overlay = document.getElementById('room-pop-overlay');
+  if(!overlay){
+    overlay = document.createElement('div');
+    overlay.id = 'room-pop-overlay';
+    overlay.className = 'room-pop-overlay';
+    overlay.addEventListener('click',(e)=>{ if(e.target===overlay) closeRoomPopup(); });
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML = `<div class="room-pop">${inner}</div>`;
+  overlay.style.display = 'flex';
+  if(!ocupado){
+    setTimeout(()=>{ const i=document.getElementById('popup-checkin-name'); if(i) i.focus(); },50);
+  }
+}
+
+function closeRoomPopup(){
+  const overlay = document.getElementById('room-pop-overlay');
+  if(overlay) overlay.style.display='none';
+}
+
+async function confirmCheckin(room){
+  const dateInput = document.getElementById('popup-checkin-date');
+  const nameInput = document.getElementById('popup-checkin-name');
+  const date = dateInput?.value;
+  const name = nameInput?.value?.trim()||null;
+  if(!date){ alert('Por favor introduza a data de saída'); return; }
+
+  const nova = await criarEstadia(room, date, name);
+  if(!nova){ alert('Erro ao criar estadia'); return; }
+
+  closeRoomPopup();
+  await loadEstadias();
+  renderStaffView();
+  pushToast('✅', T('checkinDone')+' '+room, T('qrActiveNow'), 'var(--green)');
+}
+
+async function confirmCheckout(room, estadiaId, reason){
+  const ok = await encerrarEstadia(estadiaId, reason);
+  if(!ok){ alert('Erro ao fazer check-out'); return; }
+
+  closeRoomPopup();
+  await loadEstadias();
+  renderStaffView();
+  pushToast('🚪', T('checkoutDone')+' '+room, T('historyCleared'), '#60a5fa');
+}
+
+async function askExtend(room, estadiaId, currentDate){
+  const novaData = prompt(T('extendStay')+' (YYYY-MM-DD):', currentDate);
+  if(!novaData) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(novaData)){ alert('Formato inválido (YYYY-MM-DD)'); return; }
+  const ok = await estenderEstadia(estadiaId, novaData);
+  if(!ok){ alert('Erro ao estender'); return; }
+  closeRoomPopup();
+  await loadEstadias();
+  renderStaffView();
+  pushToast('📅', T('extendStay')+' · '+room, formatDateShort(novaData), 'var(--gold)');
+}
+
+// ── ADMIN ──────────────────────────────────────────────────────────────────
+let addUserMsg='';
+let addRoomMsg='';
+let adminCollapsedFloors={};
+let _adminFloorsInitDone=false;
+function toggleAdminFloor(f){ adminCollapsedFloors[f]=!adminCollapsedFloors[f]; renderStaffView(); }
+
+async function doAddRoom(){
+  const num = document.getElementById('new-room-num')?.value?.trim();
+  const floor = parseInt(document.getElementById('new-room-floor')?.value);
+  const type = document.getElementById('new-room-type')?.value||'standard';
+  if(!num){ addRoomMsg='Preencha o número do quarto.'; renderStaffView(); return; }
+  if(HOTEL_ROOMS.includes(num)){ addRoomMsg='Esse quarto já está cadastrado.'; renderStaffView(); return; }
+  const ok = await addRoom(num, isNaN(floor)?null:floor, type);
+  if(ok){
+    addRoomMsg='✓ Quarto '+num+' adicionado.';
+    setTimeout(()=>{addRoomMsg='';renderStaffView();},2500);
+  } else {
+    addRoomMsg='Erro ao adicionar quarto.';
+  }
+  renderStaffView();
+}
+
+function doRemoveRoom(num){
+  // Verificar se quarto tem estadia activa
+  const temEstadia = estadias.some(e=>e.room_number===num);
+  if(temEstadia){
+    if(!confirm('O quarto '+num+' tem uma estadia activa. Remover quarto vai também encerrar a estadia. Continuar?')) return;
+  } else {
+    if(!confirm('Remover o quarto '+num+'?')) return;
+  }
+  removeRoom(num).then(ok=>{
+    if(ok){
+      addRoomMsg='✓ Quarto '+num+' removido.';
+      setTimeout(()=>{addRoomMsg='';renderStaffView();},2500);
+    } else {
+      addRoomMsg='Erro ao remover quarto.';
+    }
+    renderStaffView();
+  });
+}
+
+async function bulkAddRoomsPrompt(){
+  const input = prompt(
+    'Cole a lista de quartos. Formatos aceites:\n\n'+
+    '• Um número por linha: 101, 102, 103...\n'+
+    '• Intervalo: 101-120\n'+
+    '• Misto: 101, 102, 201-210, 301\n\n'+
+    'Exemplo: 101-110, 201-210, 301-310'
+  );
+  if(!input) return;
+
+  // Parser: aceita "101", "101-110", "101,102,103"
+  const numbers = new Set();
+  input.split(/[,\n]/).forEach(part=>{
+    part = part.trim();
+    if(!part) return;
+    const range = part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if(range){
+      const start = parseInt(range[1]);
+      const end = parseInt(range[2]);
+      if(start && end && end>=start && (end-start)<=500){
+        for(let i=start;i<=end;i++) numbers.add(String(i));
+      }
+    } else if(/^\d+$/.test(part)){
+      numbers.add(part);
+    }
+  });
+
+  if(!numbers.size){ alert('Nenhum quarto válido encontrado.'); return; }
+
+  const novos = [...numbers].filter(n=>!HOTEL_ROOMS.includes(n));
+  if(!novos.length){ alert('Todos esses quartos já estão cadastrados.'); return; }
+
+  if(!confirm('Vai adicionar '+novos.length+' quartos. Continuar?')) return;
+
+  // Inserir em lote
+  const rows = novos.map(num=>{
+    const floor = num.length>=3 ? parseInt(num.charAt(0)) : null;
+    return { hotel_id: HOTEL_ID, number: num, floor: floor, type: 'standard', active: true };
+  });
+
+  const{error} = await db.from('rooms').insert(rows);
+  if(error){ alert('Erro: '+error.message); return; }
+
+  await loadRooms();
+  addRoomMsg='✓ '+novos.length+' quartos adicionados.';
+  setTimeout(()=>{addRoomMsg='';renderStaffView();},3000);
+  renderStaffView();
+}
+
+
+function staffInitials(name){
+  if(!name) return '?';
+  const parts=name.trim().split(/\s+/);
+  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+}
+function staffAvatarColor(sector){
+  const map={cozinha:'#d4a24e',kitchen:'#d4a24e',housekeeping:'#60a5fa',manutencao:'#fbbf24',maintenance:'#fbbf24',recepcao:'#34d399',reception:'#34d399'};
+  return map[sector]||'#a78bfa';
+}
+
+function renderAdmin(){
+  const isGerente=currentUser?.role==='gerente';
+  const roles=Object.keys(T('roleLabels'));
+  const sectors=Object.keys(T('sectorLabels'));
+  const staffEntries=Object.entries(STAFF_USERS);
+
+  // SLA e Modo TV labels (sem emojis)
+  const slaData=[['Cozinha','30 min'],['Housekeeping','45 min'],['Manutenção','20 min'],['Receção','10 min']];
+
+  return`<div class="admin-wrap">
+
+    <!-- CABEÇALHO HOTEL -->
+    <div style="background:linear-gradient(135deg,var(--dark2),#0e131c);border:1px solid var(--dark3);border-radius:16px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+      <div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--text);letter-spacing:.5px">Grand Palace Algarve</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">PT · EN · ES</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;background:#d4a24e1a;border:1px solid #d4a24e55;border-radius:20px;padding:5px 14px">
+        <span style="width:7px;height:7px;border-radius:50%;background:var(--gold)"></span>
+        <span style="font-size:12px;color:var(--gold);font-weight:500;letter-spacing:.5px">Plano Pro</span>
+      </div>
+    </div>
+
+    <!-- EQUIPA + ADICIONAR (duas colunas) -->
+    <div class="admin-grid2">
+
+      <!-- EQUIPA -->
+      <div class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div class="admin-card-title" style="margin-bottom:0">${T('teamTitle')}</div>
+          <span style="font-size:11px;color:#666">${staffEntries.length} ${staffEntries.length===1?'membro':'membros'}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          ${staffEntries.map(([email,u])=>`
+            <div class="staff-row">
+              <div class="staff-avatar" style="background:${staffAvatarColor(u.sector)}22;color:${staffAvatarColor(u.sector)}">${staffInitials(u.name)}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${u.name}</div>
+                <div style="font-size:11px;color:#777">${TL(u.label)}</div>
+              </div>
+              ${isGerente?`<div style="display:flex;gap:6px;flex-shrink:0">
+                <button class="staff-act" title="Editar" onclick="editUser('${email}')">✎</button>
+                ${email!==currentUser.email?`<button class="staff-act del" title="Remover" onclick="removeUser('${email}')">✕</button>`:''}
+              </div>`:''}
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <!-- ADICIONAR FUNCIONÁRIO -->
+      ${isGerente?`<div class="admin-card">
+        <div class="admin-card-title">${T('addUserTitle')}</div>
+        ${addUserMsg?`<div class="${addUserMsg.startsWith('✓')?'ok':'err'}" style="margin-bottom:10px">${addUserMsg}</div>`:''}
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div class="mini-lbl">${T('nameLbl').toUpperCase()}</div>
+            <input class="mini-input" type="text" id="new-name" placeholder="Nome completo">
+          </div>
+          <div>
+            <div class="mini-lbl">EMAIL</div>
+            <input class="mini-input" type="email" id="new-email" placeholder="email@hotel.pt">
+          </div>
+          <div>
+            <div class="mini-lbl">${T('passLbl').toUpperCase()}</div>
+            <input class="mini-input" type="password" id="new-pass" placeholder="••••••">
+          </div>
+          <div style="display:flex;gap:8px">
+            <div style="flex:1">
+              <div class="mini-lbl">${T('roleLbl').toUpperCase()}</div>
+              <select class="mini-input" id="new-role">
+                ${roles.map(r=>`<option value="${r}">${T('roleLabels')[r]}</option>`).join('')}
+              </select>
+            </div>
+            <div style="flex:1">
+              <div class="mini-lbl">${T('sectorLbl').toUpperCase()}</div>
+              <select class="mini-input" id="new-sector">
+                ${sectors.map(s=>`<option value="${s==='none'?'':s}">${T('sectorLabels')[s]}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <button class="abtn" style="background:var(--gold);margin-top:4px" onclick="addUser()"><span style="font-size:14px;vertical-align:-2px">+</span> ${T('addBtn')}</button>
+        </div>
+      </div>`:'<div></div>'}
+
+    </div>
+
+    <!-- QUARTOS DO HOTEL (só gerente) -->
+    ${isGerente?`<div class="admin-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="admin-card-title" style="margin-bottom:0">${T('roomsTitle')} do Hotel</div>
+        <span style="font-size:11px;color:#666">${HOTEL_ROOMS_FULL.length} ${HOTEL_ROOMS_FULL.length===1?'quarto':'quartos'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin:4px 0 14px">Aparecem no painel "Quartos" para check-in.</div>
+      ${addRoomMsg?`<div class="${addRoomMsg.startsWith('✓')?'ok':'err'}" style="margin-bottom:10px">${addRoomMsg}</div>`:''}
+
+      <div style="background:var(--dark2);border:1px solid #1f2937;border-radius:12px;padding:13px;margin-bottom:14px">
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+          <div style="flex:1.2;min-width:80px">
+            <div class="mini-lbl">NÚMERO</div>
+            <input class="mini-input" type="text" id="new-room-num" placeholder="204">
+          </div>
+          <div style="flex:.8;min-width:60px">
+            <div class="mini-lbl">ANDAR</div>
+            <input class="mini-input" type="number" id="new-room-floor" placeholder="2" min="0" max="50">
+          </div>
+          <div style="flex:1.2;min-width:90px">
+            <div class="mini-lbl">TIPO</div>
+            <select class="mini-input" id="new-room-type">
+              <option value="standard">Standard</option>
+              <option value="suite">Suite</option>
+              <option value="deluxe">Deluxe</option>
+              <option value="family">Family</option>
+            </select>
+          </div>
+          <button class="abtn" style="background:var(--gold);margin:0;white-space:nowrap;padding:9px 15px;width:auto" onclick="doAddRoom()"><span style="font-size:13px;vertical-align:-1px">+</span> Adicionar</button>
+        </div>
+        <div style="margin-top:9px;padding-top:9px;border-top:1px solid #1f2937;display:flex;align-items:center;gap:6px;cursor:pointer" onclick="bulkAddRoomsPrompt()">
+          <span style="color:var(--gold);font-size:13px">≡</span>
+          <span style="font-size:11px;color:#999">Adicionar muitos (ex: 101-110, 201-210)</span>
+        </div>
+      </div>
+
+      ${HOTEL_ROOMS_FULL.length?`<div>
+        ${(()=>{
+          const grouped={};
+          HOTEL_ROOMS_FULL.forEach(r=>{const f=r.floor||0;if(!grouped[f])grouped[f]=[];grouped[f].push(r);});
+          const fls=Object.keys(grouped).sort((a,b)=>parseInt(a)-parseInt(b));
+          // Inicializar: fechar todos excepto o primeiro (uma vez só)
+          if(!_adminFloorsInitDone){
+            _adminFloorsInitDone=true;
+            fls.forEach((f,i)=>{ adminCollapsedFloors[f] = (i!==0); });
+          }
+          return fls.map(f=>{
+            const label = f==='0'?'Sem andar':'Andar '+f;
+            const isCol = adminCollapsedFloors[f];
+            return `<div style="margin-bottom:10px">
+              <div class="rfloor-hdr" onclick="toggleAdminFloor('${f}')" style="padding:9px 0;border-bottom:1px solid #1a2230">
+                <span>${label.toUpperCase()} · ${grouped[f].length} ${grouped[f].length===1?'QUARTO':'QUARTOS'}</span>
+                <span style="color:var(--gold);font-size:13px;font-weight:600">${isCol?'▸':'▾'}</span>
+              </div>
+              ${isCol?'':`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;padding:10px 0 4px">
+                ${grouped[f].map(r=>`
+                  <div style="background:var(--dark2);border:1px solid #1f2937;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">
+                    <div>
+                      <div style="font-size:14px;font-weight:600;color:var(--text)">${r.room_number}</div>
+                      <div style="font-size:10px;color:#666">${r.room_type||'standard'}</div>
+                    </div>
+                    <span style="color:#555;font-size:13px;cursor:pointer" onclick="doRemoveRoom('${r.room_number}')">×</span>
+                  </div>`).join('')}
+              </div>`}
+            </div>`;
+          }).join('');
+        })()}
+      </div>`:''}
+    </div>`:''}
+
+    <!-- SLA + MODO TV (duas colunas) -->
+    <div class="admin-grid2">
+      <div class="admin-card">
+        <div class="admin-card-title">${T('slaTitle')}</div>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          ${slaData.map(([s,t])=>`<div class="sla-row"><span style="color:#aaa">${s}</span><span class="sla-val">${t}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-title">${T('tvTitle')}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px">${T('tvDesc')}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+          ${Object.entries(SECTOR_LABELS).map(([k,v])=>`<button class="tv-btn" onclick="tvSector='${k}';enterTV()">${v.replace(/^[^\s]+\s/,'')}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+  </div>`;
+}
+
+function addUser(){
+  const name=document.getElementById('new-name')?.value?.trim();
+  const email=document.getElementById('new-email')?.value?.trim().toLowerCase();
+  const pass=document.getElementById('new-pass')?.value?.trim();
+  const role=document.getElementById('new-role')?.value;
+  const sector=document.getElementById('new-sector')?.value||null;
+  if(!name||!email||!pass){addUserMsg='Preencha todos os campos.';renderStaffView();return;}
+  if(STAFF_USERS[email]){addUserMsg='Email já existe.';renderStaffView();return;}
+  const roleLabels={funcionario:{pt:'Funcionário',en:'Staff',es:'Empleado'},chefe_setor:{pt:'Chefe de Setor',en:'Sector Chief',es:'Jefe de Sector'},supervisor:{pt:'Supervisor',en:'Supervisor',es:'Supervisor'},gerente:{pt:'Gerente',en:'Manager',es:'Gerente'}};
+  STAFF_USERS[email]={name,role,sector:sector||null,label:roleLabels[role]||{pt:role,en:role,es:role},pass};
+  addUserMsg='✓ Funcionário adicionado com sucesso!';
+  setTimeout(()=>{addUserMsg='';renderStaffView();},3000);
+  renderStaffView();
+}
+
+function removeUser(email){
+  showModal(T('confirmDelete'),[
+    {label:T('yes'),color:'var(--red)',action:()=>{
+      delete STAFF_USERS[email];
+      hideModal();
+      renderStaffView();
+    }},
+    {label:T('no'),color:'var(--dark3)',action:hideModal},
+  ]);
+}
+
+function editUser(email){
+  const u = STAFF_USERS[email];
+  if(!u) return;
+  const roles=Object.keys(T('roleLabels'));
+  const sectors=Object.keys(T('sectorLabels'));
+  document.getElementById('modal-root').innerHTML=`
+    <div class="modal-overlay" onclick="if(event.target===this)hideModal()">
+      <div class="modal" style="max-width:380px">
+        <div class="modal-title">Editar funcionário</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <div class="mini-lbl">NOME</div>
+            <input class="mini-input" type="text" id="edit-name" value="${(u.name||'').replace(/"/g,'&quot;')}">
+          </div>
+          <div>
+            <div class="mini-lbl">EMAIL</div>
+            <input class="mini-input" type="email" value="${email}" disabled style="opacity:.5;cursor:not-allowed">
+          </div>
+          <div>
+            <div class="mini-lbl">NOVA SENHA (deixe vazio para manter)</div>
+            <input class="mini-input" type="password" id="edit-pass" placeholder="••••••">
+          </div>
+          <div style="display:flex;gap:8px">
+            <div style="flex:1">
+              <div class="mini-lbl">FUNÇÃO</div>
+              <select class="mini-input" id="edit-role">
+                ${roles.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${T('roleLabels')[r]}</option>`).join('')}
+              </select>
+            </div>
+            <div style="flex:1">
+              <div class="mini-lbl">SETOR</div>
+              <select class="mini-input" id="edit-sector">
+                ${sectors.map(s=>`<option value="${s==='none'?'':s}" ${(u.sector||'')===(s==='none'?'':s)?'selected':''}>${T('sectorLabels')[s]}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button class="abtn" style="background:var(--gold);flex:1;margin:0" onclick="saveEditUser('${email}')">Guardar</button>
+            <button class="del-btn" style="flex:0 0 auto;width:auto;padding:9px 16px;margin:0;border-color:var(--dark3);color:var(--muted)" onclick="hideModal()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function saveEditUser(email){
+  const u = STAFF_USERS[email];
+  if(!u) return;
+  const name=document.getElementById('edit-name')?.value?.trim();
+  const pass=document.getElementById('edit-pass')?.value?.trim();
+  const role=document.getElementById('edit-role')?.value;
+  const sector=document.getElementById('edit-sector')?.value||null;
+  if(!name){ alert('O nome não pode ficar vazio'); return; }
+  const roleLabels={funcionario:{pt:'Funcionário',en:'Staff',es:'Empleado'},chefe_setor:{pt:'Chefe de Setor',en:'Sector Chief',es:'Jefe de Sector'},supervisor:{pt:'Supervisor',en:'Supervisor',es:'Supervisor'},gerente:{pt:'Gerente',en:'Manager',es:'Gerente'}};
+  u.name=name;
+  u.role=role;
+  u.sector=sector||null;
+  u.label=roleLabels[role]||{pt:role,en:role,es:role};
+  if(pass) u.pass=pass;
+  hideModal();
+  addUserMsg='✓ Funcionário actualizado.';
+  setTimeout(()=>{addUserMsg='';renderStaffView();},2500);
+  renderStaffView();
+}
+
+// ── GUEST HTML ────────────────────────────────────────────────────────────
+function buildGuestHTML(){
+  const myNotifs = guestNotifs.filter(n=>n.room===gState.room);
+  const nHTML = myNotifs.map(n=>`
+    <div class="notif" style="border-color:${n.color}">
+      <div class="notif-top">
+        <span style="font-size:24px">${n.icon}</span>
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:2px">${n.title}</div>
+          <div style="font-size:13px;color:#7d8694">${n.msg}</div>
+        </div>
+      </div>
+    </div>`).join('');
+
+  if(gState.step==='no_estadia') return `
+    <div style="font-size:64px;text-align:center;margin-top:40px">🛎️</div>
+    <h1 style="font-size:22px;text-align:center">${T('noEstadiaTitle')}</h1>
+    <p class="sub" style="text-align:center;margin:8px 0">${gState.room?'🏠 '+gState.room:''}</p>
+    <p class="sub" style="text-align:center">${T('noEstadiaSub')}</p>`;
+
+  if(gState.step==='estadia_expired') return `
+    <div style="font-size:64px;text-align:center;margin-top:40px">👋</div>
+    <h1 style="font-size:22px;text-align:center">${T('estadiaExpiredTitle')}</h1>
+    <p class="sub" style="text-align:center">${T('estadiaExpiredSub')}</p>`;
+
+  if(gState.step==='login') return `
+    <div style="font-size:48px;text-align:center">🏨</div>
+    <h1 style="font-size:22px;text-align:center">${T('welcome')}</h1>
+    <p class="sub" style="text-align:center">${T('enterData')}</p>
+    <div class="field"><label class="lbl">${T('roomLbl')}</label><input type="number" id="g-room" placeholder="Ex: 204"></div>
+    <div class="field"><label class="lbl">${T('surnameLbl')}</label><input type="text" id="g-last" placeholder="Ex: Silva"></div>
+    ${gState.error?`<div class="err">${gState.error}</div>`:''}
+    <button class="btn btn-gold" onclick="doLogin()">${T('enterBtn')}</button>
+    <div class="hint">💡 ${T('hintRoom')} <strong style="color:#d4a24e">204</strong> · ${T('hintSurname')} <strong style="color:#d4a24e">Silva</strong></div>`;
+
+  if(gState.step==='home'){
+    // Carregar histórico assíncronamente
+    if(window._guestHistory===undefined||window._guestHistory===null){
+      window._guestHistory=[];
+      loadGuestHistory().then(h=>{window._guestHistory=h;renderGuest();});
+    }
+    const histHTML = buildHistoryHTML(window._guestHistory);
+    return `
+    ${nHTML}
+    ${gState.activeTicketId ? buildTrackerHTML() : ''}
+    <div class="welcome-bar">Olá, ${gState.name.split(' ')[0]} 👋</div>
+    <h1>${T('howHelp').split('\\n').join('<br>')}</h1>
+    <p class="sub">${T('selectCat')}</p>
+    <div class="cat-grid">${CATS.map(c=>`
+      <button class="cat-card" style="border-color:${c.color}" onclick="selCat('${c.id}')">
+        <span style="font-size:32px">${c.icon}</span>
+        <span style="font-size:13px;font-weight:600;letter-spacing:1px;color:${c.color}">${TL(c.label)}</span>
+      </button>`).join('')}</div>
+    ${histHTML}`;
+  }
+
+  if(gState.step==='cat'){
+    const c=CATS.find(x=>x.id===gState.cat);
+    return `<button class="back-btn" onclick="gGo('home')">${T('backBtn')}</button>
+    <h1 style="font-size:22px">${c.icon} ${TL(c.label)}</h1>
+    <div class="item-list">${c.items.map((item,i)=>`
+      <button class="item-card" onclick="selItem(${i})">
+        <div>
+          <div style="font-size:15px;color:var(--text);text-align:left;margin-bottom:4px">${TL(item.name)}</div>
+          <div style="font-size:12px;color:var(--muted)">⏱ ${item.time}${item.price?' · '+item.price:''}</div>
+        </div>
+        <span style="color:${c.color};font-size:20px">›</span>
+      </button>`).join('')}</div>`;}
+
+  if(gState.step==='item'){
+    const c=CATS.find(x=>x.id===gState.cat);
+    return `<button class="back-btn" onclick="gGo('cat')">${T('backBtn')}</button>
+    <div class="detail-box">
+      <div style="font-size:40px;margin-bottom:8px">${c.icon}</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:20px;margin-bottom:8px">${TL(gState.item.name)}</div>
+      <div style="color:#7d8694;font-size:13px">⏱ ${T('deliveryIn')} ${gState.item.time}${gState.item.price?' · '+gState.item.price:''}</div>
+    </div>
+    ${gState.item.price?`
+    <div class="qty-row">
+      <span style="font-size:14px;color:#ccc">${T('qtyLbl')}</span>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="gQty(-1)">−</button>
+        <span class="qty-num">${gState.qty}</span>
+        <button class="qty-btn" onclick="gQty(1)">+</button>
+      </div>
+    </div>`:''}
+    <textarea placeholder="${T('obsLbl')}" oninput="gState.note=this.value" rows="3">${gState.note}</textarea>
+    <button class="btn btn-gold" onclick="gGo('confirm')">${T('confirmLbl')}</button>`;}
+
+  if(gState.step==='confirm'){
+    const c=CATS.find(x=>x.id===gState.cat);
+    return `<h1 style="font-size:22px">${T('confirmLbl')}</h1>
+    <div class="confirm-card">
+      <div class="confirm-row"><span>${T('roomLabel')}</span><strong style="color:#d4a24e">${gState.room}</strong></div>
+      <div class="confirm-row"><span>${T('itemLbl')}</span><strong>${TL(gState.item.name)}</strong></div>
+      ${gState.item.price?`<div class="confirm-row"><span>${T('qtyLbl')}</span><strong>${gState.qty}x</strong></div>`:''}
+      <div class="confirm-row"><span>${T('forecastLbl')}</span><strong>${gState.item.time}</strong></div>
+      ${gState.note?`<div class="confirm-row"><span>${T('notesLbl')}</span><strong>${gState.note}</strong></div>`:''}
+    </div>
+    <button class="btn btn-gold" onclick="doSubmit()">${T('sendBtn')}</button>
+    <button class="btn btn-outline" onclick="gGo('item')">${T('editBtn')}</button>`;}
+
+  if(gState.step==='success') return `
+    <div class="success-center">
+      <div class="success-icon">✓</div>
+      <h1 style="font-size:26px;font-weight:300">${T('sentTitle')}</h1>
+      <p style="color:#7d8694;line-height:1.6">${T('sentSub').split('\n').join('<br>')}</p>
+    </div>`;
+
+  if(gState.step==='cancelled') return `
+    <div class="success-center">
+      <div class="success-icon" style="background:var(--red)">✕</div>
+      <h1 style="font-size:26px;font-weight:300">${T('cancelledTitle')}</h1>
+      <p style="color:#7d8694;line-height:1.6">${T('cancelledSub')}</p>
+    </div>`;
+
+  return '';
+}
+
+</script>
+</body>
+</html>
