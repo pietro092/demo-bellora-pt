@@ -1,0 +1,22 @@
+# Ficha do projeto na Central VOUX (catálogo). O sync do GitHub lê este arquivo.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: bellora-demo-pt
+  title: "Bellora demo PT"
+  tags: [html, supabase, netlify]
+  annotations:
+    github.com/project-slug: Voux-Sistemas/demo-bellora-pt
+    voux.com.br/cliente: bellora
+    voux.com.br/responsavel: empresa
+    voux.com.br/tipo: site
+    supabase.com/project-ref: wkbilusggenirjmruivm
+    netlify.com/site-id: "69b42914-f1ca-45fe-81f1-ad38dbd985fb"
+  links:
+    - url: https://demo.bellora.pt
+      title: Produção
+      type: producao
+spec:
+  type: website
+  lifecycle: deprecated
+  owner: group:voux
